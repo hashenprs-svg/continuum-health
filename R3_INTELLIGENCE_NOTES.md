@@ -43,3 +43,17 @@ All shapes match the plan. Additions and precise meanings:
 - `data/` is now ignored except `data/pricing.json` (tracked) and `data/live_eval_result.json` (not ignored, so the founder can commit it after a live run).
 - No demo mode route was added; the staged demo and walkthrough pass offline unchanged.
 - The live path is untested against the real API. The first founder run of `scripts/check_live_ai.py` then `scripts/live_eval.py` is the only way to confirm the `output_config` parameter and the chosen model on that account. If the account rejects `output_config`, the 400 fallback handles it and the result file records `plain_json_fallback`.
+
+## Guest access
+
+Implements GUEST_ACCESS_PLAN.md. Procedure and verification results: GUEST_ACCESS.md.
+
+- `continuum/app/guest.py`: configuration, startup isolation check, registry (`data/guest/registry.db`), sandbox creation from the synthetic seed, sweep, in memory rate limiter, staged start through real core operations.
+- `continuum/app/main.py`: `create_app(guest=..., guest_settings=...)`; `CONTINUUM_GUEST=1` selects guest mode. In guest mode the request connection is the sandbox file from the registry row, the judging database is never opened, demo mode is forced on, and creating cases, changing participants and fault injection return 404. The stream route is not registered (404). `/api/guest/status` exists in both modes and reports `guest_mode: false` on the primary instance.
+- One middleware for both modes. Primary mode gains only the Origin check on non GET `/api` requests that carry an Origin header (same host required). Everything else in the middleware is guest only.
+- Live AI for guests: impossible. The guest provider is built with an empty environment, so the key and the switch are ignored, and `run_guest.sh` removes them from its environment. The registry wide guest AI ledger and `CONTINUUM_GUEST_ALLOW_LIVE_AI` were cut under the stop loss order. The status object shows the true offline modes and `streaming: false` in guest mode (`true` on the primary instance).
+- Staged start (`{"staged": true}`) is implemented and tested against the demo staging end state.
+- Starting again from the same browser replaces that browser's sandbox. The in sandbox session cookie expires with the sandbox.
+- Rate limits use `CF-Connecting-IP` when present in guest mode. That header is trustworthy only because the guest process binds to 127.0.0.1 and is reached only through the tunnel.
+- For the frontend: in guest mode the page must call `GET /api/guest/status` (sets the CSRF cookie), then `POST /api/guest/start` with header `X-CSRF-Token` equal to the `continuum_csrf` cookie, and send that header on every non GET request. A 401 with `guest_sandbox_required` means start or restart the sandbox. The Content Security Policy blocks inline scripts (script source defaults to self); the current page uses an external module, which is allowed. Streaming must fall back to the plain ask route on 404.
+- Tests: tests/test_guest.py, 15 tests, all in process. Full suite 136 passed.
