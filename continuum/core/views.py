@@ -299,6 +299,7 @@ def graph(conn, case_id, user_id, change_id=None):
         row = conn.execute("SELECT * FROM changes WHERE case_id = ? AND kind IN ('correction','dispute','manual') ORDER BY rowid DESC LIMIT 1", (case_id,)).fetchone()
         change = json.loads(row["result_json"]) if row else None
     affected_ids = {a["package_id"] for a in (change or {}).get("affected", []) if a.get("case_id") == case_id}
+    auto_ids = set((change or {}).get("auto_released", []))
     changed_slots = set((change or {}).get("changed", {}).get("slots", []))
     if visible is not None:
         changed_slots &= visible
@@ -321,11 +322,25 @@ def graph(conn, case_id, user_id, change_id=None):
                      "version_no": rel["version_no"] if rel else None, "stale": bool(rel and rel["stale_reason"]),
                      "head_state": head["state"] if head else None, "head_version": head["version_no"] if head else None,
                      "content_hash": rel["content_hash"] if rel else None,
-                     "label": "affected, under reassessment" if pkg["id"] in affected_ids else "unchanged, acknowledgement preserved",
+                     "label": _graph_label(pkg["id"] in affected_ids, pkg["id"] in auto_ids, rel, recips),
                      "recipients": recips})
     return {"change": {"id": change["change_id"], "kind": change["kind"], "at": change["at"], "slots": sorted(changed_slots),
                        "auto_released": change.get("auto_released", [])} if change else None,
             "packages": pkgs}
+
+
+def _graph_label(affected, auto, rel, recips):
+    """I24: wording follows recorded facts only."""
+    acked = bool(recips) and all(r["acknowledged_at"] for r in recips)
+    if affected:
+        if rel and rel["stale_reason"]:
+            return "affected, under reassessment"
+        if auto:
+            return "affected, reissued under administrative policy"
+        return "affected, new version released"
+    if acked:
+        return "unchanged, acknowledgement preserved"
+    return "unchanged, not reissued"
 
 
 def blast(conn, case_id, user_id, change_id):

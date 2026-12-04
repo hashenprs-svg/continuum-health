@@ -1,1 +1,38 @@
-<!doctype html><title>CONTINUUM</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CONTINUUM Transfer: synthetic prototype</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="banner" role="note">NON-CLINICAL PROTOTYPE. SYNTHETIC DATA ONLY.</div>
+<div id="offline" class="offline" role="alert" hidden>Connection lost, showing last loaded state. Retrying every 2 seconds.</div>
+<header class="top">
+  <div class="brand">
+    <h1>CONTINUUM <span>Transfer</span></h1>
+    <p class="tag">Capture once. Review once. Every recipient sees the version they acknowledged.</p>
+  </div>
+  <div id="session" class="session"></div>
+</header>
+<main id="app" tabindex="-1"></main>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<dialog id="dlg">
+  <form method="dialog" id="dlg-form">
+    <h3 id="dlg-title"></h3>
+    <p id="dlg-help" class="muted"></p>
+    <div id="dlg-body"></div>
+    <div class="row end">
+      <button value="cancel" class="ghost" type="submit">Cancel</button>
+      <button value="ok" id="dlg-ok" class="primary" type="submit">Confirm</button>
+    </div>
+  </form>
+</dialog>
+<footer class="foot">
+  <span>Synthetic demonstration. No treatment advice, diagnosis, triage or risk scoring. Does not dispatch transfers or record clinical acceptance on its own.</span>
+  <span id="usage"></span>
+</footer>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>
