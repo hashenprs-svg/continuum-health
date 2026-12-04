@@ -207,10 +207,10 @@ class AnthropicExtractor:
             raise
 
 
-def default_chain(record_usage=None):
+def default_chain(record_usage=None, provider=None):
     chain = []
-    if live_ai_enabled():
-        chain.append(AnthropicExtractor(record_usage=record_usage))
+    if (provider.live_switch() if provider is not None else live_ai_enabled()):
+        chain.append(AnthropicExtractor(record_usage=record_usage, provider=provider))
     chain.append(FixtureExtractor())
     chain.append(RuleExtractor())
     return chain

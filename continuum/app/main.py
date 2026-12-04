@@ -10,7 +10,7 @@ from datetime import datetime, timedelta, timezone
 
 from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -18,8 +18,9 @@ from continuum.core import ops, views
 from continuum.core.db import connect, default_db_path, init_schema
 from continuum.core.errors import CoreError, NotAuthorised, NotFound
 
-from . import domain, seed
+from . import assistant, domain, seed
 from .extractors import default_chain, live_ai_enabled
+from .provider import Provider
 
 STATIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
 COOKIE = "continuum_session"
@@ -130,6 +131,17 @@ class RedeliverIn(BaseModel):
     user_id: str
 
 
+class FocusIn(BaseModel):
+    type: str
+    id: str
+
+
+class AskIn(BaseModel):
+    intent: str | None = None
+    question: str | None = Field(default=None, max_length=500)
+    focus: FocusIn | None = None
+
+
 class ParticipantIn(BaseModel):
     user_id: str
     role: str
@@ -209,7 +221,52 @@ def create_app(db_path: str | None = None, demo: bool | None = None) -> FastAPI:
     @app.get("/api/me")
     def me(user=Depends(current_user), conn=Depends(get_conn)):
         u = conn.execute("SELECT u.id, u.name, o.name AS org, u.org_id FROM users u JOIN orgs o ON o.id = u.org_id WHERE u.id = ?", (user,)).fetchone()
-        return dict(u) | {"demo_mode": demo_mode, "live_ai": live_ai_enabled(), "banner": BANNER, "usage": views.usage_total(conn)}
+        return dict(u) | {"demo_mode": demo_mode, "live_ai": live_ai_enabled(), "banner": BANNER, "usage": views.usage_total(conn),
+                          "intelligence": intelligence_status(conn)}
+
+    # ---------- CONTINUUM Intelligence ----------
+
+    app.state.provider_factory = Provider
+
+    def intelligence_status(conn):
+        st = app.state.provider_factory().status(conn)
+        return {k: st[k] for k in ("extraction_mode", "assistant_mode", "live_enabled", "model", "model_source", "budget", "last_error",
+                                   "extraction_fallback")}
+
+    @app.get("/api/intelligence/status")
+    def intel_status(user=Depends(current_user), conn=Depends(get_conn)):
+        return intelligence_status(conn)
+
+    @app.get("/api/cases/{case_id}/intelligence/suggestions")
+    def intel_suggestions(case_id: str, user=Depends(current_user), conn=Depends(get_conn)):
+        return assistant.suggestions(conn, case_id, user)
+
+    @app.post("/api/cases/{case_id}/intelligence/ask")
+    def intel_ask(case_id: str, body: AskIn, user=Depends(current_user), conn=Depends(get_conn)):
+        focus = body.focus.model_dump() if body.focus else None
+        return assistant.ask(conn, case_id, user, body.intent, body.question, focus, provider=app.state.provider_factory())
+
+    @app.post("/api/cases/{case_id}/intelligence/ask/stream")
+    def intel_ask_stream(case_id: str, body: AskIn, user=Depends(current_user)):
+        import json as _json
+        sconn = connect(path)
+        focus = body.focus.model_dump() if body.focus else None
+        gen = assistant.ask_stream(sconn, case_id, user, body.intent, body.question, focus, provider=app.state.provider_factory())
+        try:
+            first = next(gen)  # authorisation, validation and screening happen here, so errors return as JSON
+        except BaseException:
+            sconn.close()
+            raise
+
+        def events():
+            try:
+                for ev, data in [first, *[]]:
+                    yield f"event: {ev}\ndata: {_json.dumps(data, ensure_ascii=False)}\n\n"
+                for ev, data in gen:
+                    yield f"event: {ev}\ndata: {_json.dumps(data, ensure_ascii=False)}\n\n"
+            finally:
+                sconn.close()
+        return StreamingResponse(events(), media_type="text/event-stream", headers={"cache-control": "no-store"})
 
     # ---------- cases ----------
 
@@ -254,7 +311,7 @@ def create_app(db_path: str | None = None, demo: bool | None = None) -> FastAPI:
     def propose(case_id: str, source_id: str, user=Depends(current_user), conn=Depends(get_conn)):
         return ops.propose(conn, case_id, source_id, app.state.extractor_chain(), user)
 
-    app.state.extractor_chain = lambda: default_chain(record_usage=ops.record_usage)
+    app.state.extractor_chain = lambda: default_chain(record_usage=ops.record_usage, provider=app.state.provider_factory())
 
     @app.get("/api/cases/{case_id}/blocks")
     def blocks(case_id: str, user=Depends(current_user), conn=Depends(get_conn)):
