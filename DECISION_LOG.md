@@ -23,3 +23,4 @@ One line per reversible engineering choice. Format: stage, decision, reason.
 - S5: finding, one core change for the credential example: `add_manual` accepts `ops.UNSCOPED` to record a review valid in every institutional context. Without it every manual review was scoped to the case origin organisation.
 - S5: the protocol example was built (minimal) with no core change: document, version and page are recorded as the first line of each immutable source.
 - S5: scripts/check_text.py enforces the founder rule and the I24 wording rule on created files.
+- S6: starlette pinned to 1.7.0 because a fresh install pulled 1.10.0, which warns that its test client with httpx is deprecated.
