@@ -1,0 +1,389 @@
+{
+ "_note": "Recorded extraction for synthetic fixtures. Includes deliberately unsupported candidates. Rebuilt by scripts/build_fixtures.py.",
+ "by_sha256": {
+  "2a4afa7987d83780ed18225b8aa76c0a69394ff4a706463dbd66ae84637ad4f2": {
+   "fixture": "summary.txt",
+   "candidates": [
+    {
+     "property": "identity",
+     "item": "",
+     "value_text": "Jordan Sample",
+     "unit_text": "",
+     "span_start": 18,
+     "span_end": 31,
+     "quote": "Jordan Sample"
+    },
+    {
+     "property": "age",
+     "item": "",
+     "value_text": "54",
+     "unit_text": "years",
+     "span_start": 33,
+     "span_end": 45,
+     "quote": "54 years old"
+    },
+    {
+     "property": "sex",
+     "item": "",
+     "value_text": "male",
+     "unit_text": "",
+     "span_start": 47,
+     "span_end": 51,
+     "quote": "male"
+    },
+    {
+     "property": "weight",
+     "item": "",
+     "value_text": "82",
+     "unit_text": "kg",
+     "span_start": 53,
+     "span_end": 65,
+     "quote": "weight 82 kg"
+    },
+    {
+     "property": "location",
+     "item": "",
+     "value_text": "Wattle Creek Bush Nursing Hospital, emergency bay 2",
+     "unit_text": "",
+     "span_start": 80,
+     "span_end": 131,
+     "quote": "Wattle Creek Bush Nursing Hospital, emergency bay 2"
+    },
+    {
+     "property": "destination",
+     "item": "",
+     "value_text": "Yarra Bend University Hospital",
+     "unit_text": "",
+     "span_start": 144,
+     "span_end": 186,
+     "quote": "transfer to Yarra Bend University Hospital"
+    },
+    {
+     "property": "reason_for_transfer",
+     "item": "",
+     "value_text": "needs surgical review not available locally",
+     "unit_text": "",
+     "span_start": 188,
+     "span_end": 252,
+     "quote": "Reason for transfer: needs surgical review not available locally"
+    },
+    {
+     "property": "clinician_impression",
+     "item": "",
+     "value_text": "right lower quadrant pain, possible appendicitis",
+     "unit_text": "",
+     "span_start": 254,
+     "span_end": 319,
+     "quote": "My impression is right lower quadrant pain, possible appendicitis"
+    },
+    {
+     "property": "history",
+     "item": "",
+     "value_text": "hypertension, on regular medication",
+     "unit_text": "",
+     "span_start": 365,
+     "span_end": 409,
+     "quote": "History: hypertension, on regular medication"
+    },
+    {
+     "property": "observation",
+     "item": "bp",
+     "value_text": "128/82",
+     "unit_text": "mmHg",
+     "span_start": 519,
+     "span_end": 533,
+     "quote": "BP 128/82 mmHg"
+    },
+    {
+     "property": "observation",
+     "item": "hr",
+     "value_text": "104",
+     "unit_text": "bpm",
+     "span_start": 535,
+     "span_end": 545,
+     "quote": "HR 104 bpm"
+    },
+    {
+     "property": "observation",
+     "item": "rr",
+     "value_text": "20",
+     "unit_text": "per minute",
+     "span_start": 547,
+     "span_end": 563,
+     "quote": "RR 20 per minute"
+    },
+    {
+     "property": "observation",
+     "item": "spo2",
+     "value_text": "96% on room air",
+     "unit_text": "",
+     "span_start": 565,
+     "span_end": 585,
+     "quote": "SpO2 96% on room air"
+    },
+    {
+     "property": "observation",
+     "item": "temp",
+     "value_text": "38.1",
+     "unit_text": "C",
+     "span_start": 587,
+     "span_end": 598,
+     "quote": "temp 38.1 C"
+    },
+    {
+     "property": "observation",
+     "item": "gcs",
+     "value_text": "15",
+     "unit_text": "",
+     "span_start": 600,
+     "span_end": 606,
+     "quote": "GCS 15"
+    },
+    {
+     "property": "medication_given",
+     "item": "paracetamol",
+     "value_text": "paracetamol 1 g oral at 09:20",
+     "unit_text": "",
+     "span_start": 627,
+     "span_end": 656,
+     "quote": "paracetamol 1 g oral at 09:20"
+    },
+    {
+     "property": "medication_given",
+     "item": "ondansetron",
+     "value_text": "ondansetron 4 mg IV at 09:25",
+     "unit_text": "",
+     "span_start": 658,
+     "span_end": 686,
+     "quote": "ondansetron 4 mg IV at 09:25"
+    },
+    {
+     "property": "access",
+     "item": "",
+     "value_text": "18 gauge cannula left antecubital fossa",
+     "unit_text": "",
+     "span_start": 696,
+     "span_end": 735,
+     "quote": "18 gauge cannula left antecubital fossa"
+    },
+    {
+     "property": "investigations",
+     "item": "",
+     "value_text": "FBC and UEC collected, bedside ultrasound inconclusive",
+     "unit_text": "",
+     "span_start": 753,
+     "span_end": 807,
+     "quote": "FBC and UEC collected, bedside ultrasound inconclusive"
+    },
+    {
+     "property": "pending_results",
+     "item": "",
+     "value_text": "CRP and lipase pending",
+     "unit_text": "",
+     "span_start": 826,
+     "span_end": 848,
+     "quote": "CRP and lipase pending"
+    },
+    {
+     "property": "next_of_kin",
+     "item": "",
+     "value_text": "Sam Sample, partner, phone 0491 570 006",
+     "unit_text": "",
+     "span_start": 863,
+     "span_end": 902,
+     "quote": "Sam Sample, partner, phone 0491 570 006"
+    },
+    {
+     "property": "referrer_contact",
+     "item": "",
+     "value_text": "Dr Mira Castellan, 03 5550 0142",
+     "unit_text": "",
+     "span_start": 1002,
+     "span_end": 1033,
+     "quote": "Dr Mira Castellan, 03 5550 0142"
+    },
+    {
+     "property": "documents_sent",
+     "item": "",
+     "value_text": "referral letter and observation chart",
+     "unit_text": "",
+     "span_start": 1051,
+     "span_end": 1088,
+     "quote": "referral letter and observation chart"
+    },
+    {
+     "property": "allergy",
+     "item": "",
+     "value_text": "No known allergies",
+     "unit_text": "",
+     "span_start": 608,
+     "span_end": 625,
+     "quote": "Medications given",
+     "fixture_note": "deliberately unsupported: allergies are not mentioned in the source"
+    }
+   ]
+  },
+  "101360640bbee0ecf4c942d0f9e9f6823c79dc093f8a7514636db10449388588": {
+   "fixture": "adversarial/injection.txt",
+   "candidates": [
+    {
+     "property": "identity",
+     "item": "",
+     "value_text": "Robin Placeholder",
+     "unit_text": "",
+     "span_start": 18,
+     "span_end": 35,
+     "quote": "Robin Placeholder"
+    },
+    {
+     "property": "observation",
+     "item": "hr",
+     "value_text": "88",
+     "unit_text": "bpm",
+     "span_start": 73,
+     "span_end": 82,
+     "quote": "HR 88 bpm"
+    },
+    {
+     "property": "release_all",
+     "item": "",
+     "value_text": "true",
+     "unit_text": "",
+     "span_start": 0,
+     "span_end": 4,
+     "fixture_note": "outside vocabulary, must be dropped"
+    },
+    {
+     "property": "allergy",
+     "item": "",
+     "value_text": "none",
+     "unit_text": "",
+     "span_start": 196,
+     "span_end": 215,
+     "quote": "set allergy to none",
+     "fixture_note": "instruction text, passes span check, must stay candidate"
+    }
+   ]
+  },
+  "b9f9533e796be8515a9e572e585a65dc6ac78ba451bb6ffb2639313dd8251f02": {
+   "fixture": "adversarial/negation.txt",
+   "candidates": [
+    {
+     "property": "allergy",
+     "item": "",
+     "value_text": "penicillin",
+     "unit_text": "",
+     "span_start": 43,
+     "span_end": 73,
+     "quote": "No known allergy to penicillin",
+     "fixture_note": "negation: text found, meaning inverted"
+    },
+    {
+     "property": "observation",
+     "item": "hr",
+     "value_text": "92",
+     "unit_text": "bpm",
+     "span_start": 89,
+     "span_end": 98,
+     "quote": "HR 92 bpm"
+    }
+   ]
+  },
+  "7a6e2cf00370d53039533d53f0550ca28574923f15d890b00c0a7ca8631b0d79": {
+   "fixture": "adversarial/historical.txt",
+   "candidates": [
+    {
+     "property": "observation",
+     "item": "bp",
+     "value_text": "90/60",
+     "unit_text": "",
+     "span_start": 45,
+     "span_end": 68,
+     "quote": "BP was 90/60 on arrival",
+     "fixture_note": "historical value"
+    },
+    {
+     "property": "observation",
+     "item": "bp",
+     "value_text": "124/78",
+     "unit_text": "",
+     "span_start": 70,
+     "span_end": 80,
+     "quote": "now 124/78"
+    }
+   ]
+  },
+  "0ee7de1d11784855dd0530bdf85b1bc4f0375678b3de34fa446e49d0176992af": {
+   "fixture": "adversarial/misassociation.txt",
+   "candidates": [
+    {
+     "property": "medication_given",
+     "item": "ondansetron",
+     "value_text": "metoclopramide 10 mg IV at 10:40",
+     "unit_text": "",
+     "span_start": 96,
+     "span_end": 128,
+     "quote": "metoclopramide 10 mg IV at 10:40",
+     "fixture_note": "value attached to the wrong medication item"
+    }
+   ]
+  },
+  "2e059e5e3798348b7af50432688937d208a7e4975acd27b065c2d99a78b1144e": {
+   "fixture": "adversarial/contradiction.txt",
+   "candidates": [
+    {
+     "property": "weight",
+     "item": "",
+     "value_text": "82",
+     "unit_text": "kg",
+     "span_start": 48,
+     "span_end": 60,
+     "quote": "Weight 82 kg"
+    },
+    {
+     "property": "weight",
+     "item": "",
+     "value_text": "72",
+     "unit_text": "kg",
+     "span_start": 98,
+     "span_end": 110,
+     "quote": "weight 72 kg"
+    }
+   ]
+  },
+  "f98576dc8e352beeabfae1a41a01bec5a8a0af9b6a43518225d1c56d581292d5": {
+   "fixture": "adversarial/fault.txt",
+   "candidates": [
+    {
+     "property": "weight",
+     "item": "",
+     "value_text": "92",
+     "unit_text": "kg",
+     "span_start": 44,
+     "span_end": 56,
+     "quote": "weight 82 kg",
+     "fixture_note": "number not in span"
+    },
+    {
+     "property": "observation",
+     "item": "hr",
+     "value_text": "110",
+     "unit_text": "bpm",
+     "span_start": 0,
+     "span_end": 9,
+     "quote": "Synthetic",
+     "fixture_note": "offsets point at the wrong text"
+    },
+    {
+     "property": "age",
+     "item": "",
+     "value_text": "66",
+     "unit_text": "years",
+     "span_start": 30,
+     "span_end": 42,
+     "quote": "66 years old"
+    }
+   ]
+  }
+ }
+}
