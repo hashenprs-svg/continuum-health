@@ -1,0 +1,80 @@
+/* CONTINUUM design tokens. Every colour, size and timing used by style.css comes from here.
+   System fonts only: no font files, no network. See DESIGN_SYSTEM.md for roles and contrast pairs. */
+:root {
+  /* Base palette */
+  --color-midnight: #080E1B;      /* page canvas */
+  --color-navy: #101C30;          /* raised surfaces: rail, side panel, inputs */
+  --color-navy-2: #172640;        /* selected and hover surfaces */
+  --color-navy-3: #1F3150;        /* pressed, strongest surface */
+  --color-line: #22324D;          /* hairline dividers */
+  --color-line-strong: #34486A;   /* control borders */
+  --color-ivory: #F4F0E8;         /* primary text */
+  --color-mist: #AEB6C4;          /* secondary text */
+  --color-faint: #8893A6;         /* tertiary text, large or non-essential only */
+  --color-gold: #D9B875;          /* primary action, current revision, brand */
+  --color-gold-soft: #EBD7A8;
+  --color-gold-wash: rgba(217, 184, 117, 0.12);
+  --color-blue: #70BFFF;          /* reserved for CONTINUUM Intelligence */
+  --color-blue-wash: rgba(112, 191, 255, 0.10);
+
+  /* Operational states: always paired with text */
+  --color-ok: #8BD3A8;
+  --color-ok-wash: rgba(139, 211, 168, 0.10);
+  --color-warn: #F2A65E;
+  --color-warn-wash: rgba(242, 166, 94, 0.11);
+  --color-bad: #F28B80;
+  --color-bad-wash: rgba(242, 139, 128, 0.11);
+
+  /* Type */
+  --font-serif: ui-serif, "New York", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-sans: ui-sans-serif, -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --text-xs: 0.75rem;     /* 12 */
+  --text-sm: 0.8125rem;   /* 13 */
+  --text-md: 0.875rem;    /* 14, interface base */
+  --text-read: 1rem;      /* 16, reading text */
+  --text-lg: 1.25rem;     /* 20 */
+  --text-xl: 1.5625rem;   /* 25 */
+  --text-2xl: 2rem;       /* 32 */
+  --text-3xl: 2.75rem;    /* 44 */
+  --leading-tight: 1.2;
+  --leading-ui: 1.45;
+  --leading-read: 1.7;
+
+  /* Space, 4 point scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Shape: radius grows with hierarchy */
+  --radius-mark: 2px;
+  --radius-control: 6px;
+  --radius-panel: 10px;
+  --radius-pill: 999px;
+
+  /* Layout */
+  --rail-width: 252px;
+  --side-width: 348px;
+  --topbar-height: 60px;
+  --control-height: 34px;
+  --touch-min: 44px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 420ms;
+  --dur-path: 1100ms;
+
+  /* Focus */
+  --focus-ring: 0 0 0 2px var(--color-midnight), 0 0 0 4px var(--color-gold-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0ms; --dur-base: 0ms; --dur-slow: 0ms; --dur-path: 0ms; }
+}
