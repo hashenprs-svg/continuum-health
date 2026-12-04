@@ -24,3 +24,9 @@ One line per reversible engineering choice. Format: stage, decision, reason.
 - S5: the protocol example was built (minimal) with no core change: document, version and page are recorded as the first line of each immutable source.
 - S5: scripts/check_text.py enforces the founder rule and the I24 wording rule on created files.
 - S6: starlette pinned to 1.7.0 (the version verified in the build workspace) because a fresh install otherwise pulled 1.10.0. A clean install shows one harmless StarletteDeprecationWarning from the test client in pytest output with either version.
+
+## Independent review, after S6
+
+- Finding: the audit route let the coordinator read the names of medications (the `item` of restricted properties) in event details. Values were not exposed. Fix: `views.audit_view` withholds the detail of any event about a property the viewer cannot see, evaluated at read time. The event keeps its id, time, actor, action and hash. Test: `test_audit_detail_withheld_for_properties_the_viewer_cannot_see`.
+- Finding: demo clock and demo fault routes accepted any signed in user, including one outside every case. Fix: they now require a case participant. Test: `test_demo_controls_refuse_users_outside_every_case`.
+- Known and accepted: any case participant can advance the simulated clock in demo mode. This is a demo control, not a product feature.

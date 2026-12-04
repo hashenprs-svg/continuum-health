@@ -171,3 +171,24 @@ def _ids_pre(app):
 def test_static_page_served_with_banner(app):
     r = TestClient(app).get("/")
     assert r.status_code == 200 and "NON-CLINICAL PROTOTYPE. SYNTHETIC DATA ONLY." in r.text
+
+
+def test_audit_detail_withheld_for_properties_the_viewer_cannot_see(app):
+    """I12 and I20: the coordinator may read the audit trail but not medication or allergy detail."""
+    walk(app)
+    coord = login(app, "u_coord")
+    cid = coord.get("/api/cases").json()[0]["id"]
+    r = coord.get(f"/api/cases/{cid}/audit")
+    assert r.status_code == 200
+    text = r.text.lower()
+    assert "ondansetron" not in text and "paracetamol" not in text and "allerg" not in text
+    assert any(e["detail"] == {"restricted": True} for e in r.json())
+    ref = login(app, "u_referrer")
+    assert "ondansetron" in ref.get(f"/api/cases/{cid}/audit").text.lower()
+    assert ref.get(f"/api/cases/{cid}/audit/verify").json()
+
+
+def test_demo_controls_refuse_users_outside_every_case(app):
+    out = login(app, "u_outsider")
+    assert out.post("/api/demo/clock/advance", json={"minutes": 5}).status_code == 403
+    assert out.post("/api/demo/faults", json={"kind": "delivery", "key": "x", "on": True}).status_code == 403

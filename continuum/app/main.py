@@ -371,6 +371,11 @@ def create_app(db_path: str | None = None, demo: bool | None = None) -> FastAPI:
 
     # ---------- demo mode ----------
 
+    def require_participant(conn, user):
+        """Demo controls are limited to users who take part in at least one case."""
+        if not conn.execute("SELECT 1 FROM participants WHERE user_id = ? LIMIT 1", (user,)).fetchone():
+            raise NotAuthorised("demo controls need a case participant")
+
     def require_demo():
         if not demo_mode:
             raise NotFound("demo mode is off")
@@ -382,10 +387,12 @@ def create_app(db_path: str | None = None, demo: bool | None = None) -> FastAPI:
 
     @app.post("/api/demo/clock/advance")
     def demo_advance(body: AdvanceIn, _=Depends(require_demo), user=Depends(current_user), conn=Depends(get_conn)):
+        require_participant(conn, user)
         return ops.tick(conn, actor=f"demo:{user}", advance_minutes=body.minutes)
 
     @app.post("/api/demo/faults")
     def demo_fault(body: FaultIn, _=Depends(require_demo), user=Depends(current_user), conn=Depends(get_conn)):
+        require_participant(conn, user)
         ops.set_fault(conn, body.kind, body.key, body.on)
         return {"ok": True}
 

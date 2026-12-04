@@ -4,14 +4,14 @@ Recorded from real runs in the build workspace (Linux, Python 3.13) on Saturday 
 
 ## Full suite
 
-Command: `python -m pytest -q tests`. Result of the final S6 run: **66 passed, 0 failed**.
+Command: `python -m pytest -q tests`. Result of the final S6 run: **68 passed, 0 failed** (66 at the end of S6, plus 2 added by independent review).
 
 | File | Tests | Covers |
 | :- | -: | :- |
 | tests/test_core_invariants.py | 32 | directive section 14 items, I1 to I18, I21, I23 |
 | tests/test_expected_outputs.py | 10 | I22 hand specified expected outputs (each role, missing slot, disputed, expired, hidden field, multi valued slot, both demo corrections) |
 | tests/test_extraction.py | 12 | I18, I19 adversarial fixtures, mocked live extractor, timeout and provider unavailable, live gating |
-| tests/test_api.py | 9 | sessions, error format, I20 revocation on every read route, idempotent release, stale ack 409, full walkthrough over HTTP |
+| tests/test_api.py | 11 | sessions, error format, I20 revocation on every read route, idempotent release, stale ack 409, full walkthrough over HTTP |
 | tests/test_examples.py | 2 | credential demo, protocol example |
 | tests/test_oracle_property.py | 1 | oracle property test |
 
@@ -39,7 +39,7 @@ Archive `dist/continuum-source.zip` (from `git archive`) was extracted to an emp
 
 - `PORT=8799 ./run.sh` found /usr/local/bin/python3.13, created a fresh .venv, installed the pinned requirements, seeded `data/continuum.db` and served the page with the banner on 127.0.0.1:8799.
 - `.venv/bin/python scripts/demo_walkthrough.py http://127.0.0.1:8799` against that server: 8 of 8 steps passed.
-- `.venv/bin/python -m pytest -q tests`: 66 passed, 0 failed, 1 warning (StarletteDeprecationWarning from the FastAPI test client, harmless).
+- `.venv/bin/python -m pytest -q tests`: 68 passed, 0 failed, 1 warning (StarletteDeprecationWarning from the FastAPI test client, harmless).
 - `git bundle verify dist/continuum.bundle`: okay.
 
 Not verified here: the macOS run itself (no Mac in the build workspace). run.sh was syntax checked and its interpreter search was exercised on Linux only.

@@ -252,8 +252,19 @@ def _status_text(rev):
 
 def audit_view(conn, case_id, user_id):
     authorise(conn, case_id, user_id, "view_audit")
-    return [dict(r) | {"detail": json.loads(r["detail_json"])} for r in conn.execute(
-        "SELECT id, ts, actor, action, case_id, object_ref, detail_json, hash FROM audit WHERE case_id = ? ORDER BY id", (case_id,))]
+    visible, _ = viewer_visibility(conn, case_id, user_id)
+    out = []
+    for r in conn.execute(
+            "SELECT id, ts, actor, action, case_id, object_ref, detail_json, hash FROM audit WHERE case_id = ? ORDER BY id", (case_id,)):
+        e = dict(r)
+        detail = json.loads(e.pop("detail_json"))
+        # I12 and I20: an event about a property the viewer may not see keeps its place in the
+        # chain (id, time, actor, action, hash) but its detail is withheld, evaluated at read time.
+        if visible is not None and "property" in detail and detail["property"] not in visible:
+            detail = {"restricted": True}
+        e["detail"] = detail
+        out.append(e)
+    return out
 
 
 def audit_verify(conn, case_id, user_id):
