@@ -68,11 +68,14 @@ async function renderLogin() {
   document.querySelectorAll(".acct").forEach((b) => b.onclick = async () => { await api("/api/login", { method: "POST", body: { user_id: b.dataset.uid } }); location.reload(); });
 }
 function renderSession() {
-  const demo = S.me.demo_mode ? `<button id="adv" title="Demo mode: advance the simulated clock">Advance clock 20 min</button><button id="reset" class="ghost">Reset demo</button>` : "";
+  const demo = S.me.demo_mode ? `<button id="dack" title="Demo control: performs the real open and acknowledge operations as each recipient">Demo: recipients open and acknowledge</button><button id="dack2" class="ghost" title="Demo control: as above, retrieval does not acknowledge">Demo: acknowledge, skip retrieval</button><button id="adv" title="Demo mode: advance the simulated clock">Advance clock 20 min</button><button id="reset" class="ghost">Reset demo</button>` : "";
   $("#session").innerHTML = `<span>${esc(S.me.name)} <span class="muted">(${esc(S.me.org)})</span></span><span id="clock" class="badge b-muted">Simulated time</span>
     <span class="small muted">Refreshes every 2 seconds</span>${demo}<button id="logout" class="ghost">Sign out</button>`;
   $("#logout").onclick = async () => { await api("/api/logout", { method: "POST" }); location.reload(); };
   if (S.me.demo_mode) {
+    const dack = (skip) => act(() => api("/api/demo/recipients-ack", { method: "POST", body: { case_id: S.caseId, skip } }), (r) => `${r.acknowledged.length} acknowledgements recorded as the recipients (demo control)`);
+    $("#dack").onclick = () => dack([]);
+    $("#dack2").onclick = () => dack(["retrieval"]);
     $("#adv").onclick = () => act(() => api("/api/demo/clock/advance", { method: "POST", body: { minutes: 20 } }), (r) => `Simulated clock now ${r.now}`);
     $("#reset").onclick = async () => { if (confirm("Reset the synthetic demo data?")) { await api("/api/demo/reset", { method: "POST" }); location.reload(); } };
   }
@@ -165,16 +168,21 @@ function checkBadge(b) {
 function candsHtml() {
   const cands = (S.data.blocks || []).filter((b) => b.state === "candidate")
     .sort((x, y) => Number(x.checks.passed || x.method === "manual") - Number(y.checks.passed || y.method === "manual"));
-  const supported = cands.filter((b) => b.method !== "manual" && b.checks.passed).length;
+  const allow = new Set(S.data.case.bulk_accept_allowlist || []);
+  const bulkable = cands.filter((b) => b.method !== "manual" && b.checks.passed && allow.has(b.property)).length;
   return `<section class="panel"><div class="spread"><h2>Candidates <small>${cands.length} awaiting review</small></h2>
-    <button class="primary" data-a="accept-all" ${supported ? "" : "disabled"}>Accept all with text found in source (${supported})</button></div>
-    <p class="small muted">"Text found in source" means the value appears in the quoted span. It does not mean the value is correct: negation, timing and attribution still need your review.</p>
+    <button class="primary" data-a="accept-all" ${bulkable ? "" : "disabled"}>Accept low risk administrative fields only (${bulkable})</button></div>
+    <p class="small muted">"Text found in source" means the value appears in the quoted span. It does not mean the value is correct: negation, timing and attribution still need your review.
+    Clinical and identity values are confirmed one at a time. Bulk acceptance covers only: ${esc([...allow].map(PROP_LABEL).join(", ") || "none")}.</p>
     <div class="candlist">${cands.map((b) => `<div class="cand ${b.rev_id === S.selCand ? "sel" : ""}" tabindex="0" data-sel="${b.rev_id}">
       <div class="spread"><strong>${esc(PROP_LABEL(b.property))}${b.item ? ` <span class="muted">(${esc(b.item)})</span>` : ""}</strong>${checkBadge(b)}</div>
       <div class="val">${esc(b.value_text)} ${esc(b.unit_text)}</div>
       <div class="row small muted"><span>Origin: ${esc(b.origin)}</span>${b.supersedes_rev ? `<span>Proposed correction of ${esc(b.supersedes_rev)}</span>` : ""}</div>
       ${!b.checks.passed && b.method !== "manual" ? `<div class="small" style="color:var(--bad)">Failed: ${esc(b.checks.checks.filter((c) => !c.passed).map((c) => c.name.replace(/_/g, " ")).join(", "))}</div>` : ""}
-      <div class="row end"><button data-a="accept" data-rev="${b.rev_id}" ${b.checks.passed || b.method === "manual" ? "" : "disabled"}>Accept</button>
+      ${allow.has(b.property) ? "" : `<div class="small muted">Confirm the meaning, not just the words: check negation, timing and attribution.</div>`}
+      <div class="row end">${allow.has(b.property)
+        ? `<button data-a="accept" data-rev="${b.rev_id}" ${b.checks.passed || b.method === "manual" ? "" : "disabled"}>Accept</button>`
+        : `<button class="primary" data-a="confirm" data-rev="${b.rev_id}" ${b.checks.passed || b.method === "manual" ? "" : "disabled"}>Confirm value</button>`}
       <button data-a="edit" data-rev="${b.rev_id}">Enter manual value</button><button data-a="reject" data-rev="${b.rev_id}" class="danger">Reject</button></div></div>`).join("") || `<p class="muted">No candidates awaiting review.</p>`}</div>
     <div class="sep"></div><button data-a="add-manual">Add a value manually</button></section>`;
 }
@@ -358,7 +366,8 @@ async function handle(a, ds) {
     if (r) toast(r.status === "degraded" && !r.extractor ? r.message : `${r.candidates.length} candidates proposed by ${r.origin}. Review each one.`, r.status === "degraded");
     $("#cap").value = ""; return;
   }
-  if (a === "accept-all") return act(() => api(`/api/cases/${c}/blocks/accept-supported`, { method: "POST", body: { expected_version: ver() } }), (r) => `${r.accepted.length} candidates reviewed`);
+  if (a === "accept-all") return act(() => api(`/api/cases/${c}/blocks/accept-supported`, { method: "POST", body: { expected_version: ver() } }), (r) => `${r.accepted.length} administrative values accepted. ${r.needs_individual_confirmation.length} need individual confirmation.`);
+  if (a === "confirm") return act(() => api(`/api/blocks/${ds.rev}/review`, { method: "POST", body: { decision: "accept", confirm_meaning: true, expected_version: ver() } }), "Value confirmed");
   if (a === "accept" || a === "reject") return act(() => api(`/api/blocks/${ds.rev}/review`, { method: "POST", body: { decision: a, expected_version: ver() } }), a === "accept" ? "Reviewed" : "Rejected");
   if (a === "edit") {
     const v = await dialog("Enter a manual value", "Recorded as a manual entry with your identity. Type the value exactly as it should be recorded.", [{ name: "value", label: "Value" }, { name: "unit", label: "Unit (optional)" }]);

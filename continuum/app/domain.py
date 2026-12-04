@@ -74,6 +74,7 @@ TRANSFER_POLICY = {
     "admin_auto_release": True,
     "auto_release_allowlist": ["next_of_kin", "referrer_contact", "documents_sent"],
     "never_auto_release": ["identity", "age", "sex", "weight", "location", "destination"],
+    "bulk_accept_allowlist": ["next_of_kin", "referrer_contact", "documents_sent"],
     "followup_role": "coordinator",
     "rules": {"ack_overdue": "ack_overdue_followup_v1", "auto_release": "admin_auto_release_v1"},
 }
@@ -92,3 +93,8 @@ USERS = [
     ("u_receiving", "Dr Noor Haddad (demo receiving clinician)", "org_yarra", "receiving"),
     ("u_outsider", "Casey Vance (demo user at an unrelated service)", "org_other", None),
 ]
+
+
+# Policy version 1 as first issued (no bulk accept allowlist). The seed stores it, then version 2
+# (TRANSFER_POLICY above) which adds the explicit bulk_accept_allowlist required by invariant I25.
+TRANSFER_POLICY_V1 = {k: v for k, v in TRANSFER_POLICY.items() if k != "bulk_accept_allowlist"}

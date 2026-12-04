@@ -28,6 +28,11 @@ def validate_policy(doc: dict) -> None:
             raise Invalid(f"auto release allowlist may only contain administrative properties: {p}")
         if p in never:
             raise Invalid(f"property {p} is on the never auto release list")
+    for p in doc.get("bulk_accept_allowlist", []):  # I25
+        if classes.get(p) != "administrative":
+            raise Invalid(f"bulk accept allowlist may only contain administrative properties: {p}")
+        if p in never:
+            raise Invalid(f"property {p} is on the never auto release list and cannot be bulk accepted")
 
 
 def visible_props(policy: dict, role: str) -> set | None:

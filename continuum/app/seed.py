@@ -27,7 +27,8 @@ def seed(conn) -> str:
         conn.execute("INSERT INTO users(id, name, org_id) VALUES (?,?,?)", (uid, name, org))
     for name, doc in domain.TEMPLATES.items():
         ops.put_template(conn, name, doc)
-    ops.put_policy(conn, "transfer_policy", domain.TRANSFER_POLICY)
+    ops.put_policy(conn, "transfer_policy", domain.TRANSFER_POLICY_V1)
+    ops.put_policy(conn, "transfer_policy", domain.TRANSFER_POLICY)  # version 2 adds bulk_accept_allowlist (I25)
     participants = [(uid, role) for uid, _n, _o, role in domain.USERS if role]
     return ops.create_case(conn, "transfer", "Jordan Sample (synthetic patient)", "org_wattle", "u_referrer", "transfer_policy",
                            participants, domain.PACKAGE_SPECS)

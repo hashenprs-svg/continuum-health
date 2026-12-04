@@ -9,7 +9,7 @@ import pytest
 
 from continuum.core import ops
 from continuum.core.config import load_policy
-from continuum.testing.helpers import (ack, block, capture, draft, fresh, head, pkg_id, prepare_complete, release_all, released, version)
+from continuum.testing.helpers import (ack, block, capture, confirm_supported, draft, fresh, head, pkg_id, prepare_complete, release_all, released, version)
 
 COORD = {
     "identity": [("", "Jordan Sample", "")],
@@ -89,7 +89,7 @@ def test_expected_receiving_package(env):
 def test_expected_missing_slot_and_unsupported_candidate(env):
     conn, cid = env
     capture(conn, cid)
-    ops.accept_all_supported(conn, cid, "u_referrer", version(conn, cid))
+    confirm_supported(conn, cid)
     assert json.loads(draft(conn, cid, "coordinator")["missing_json"]) == []
     for role in ("retrieval", "receiving"):
         d = draft(conn, cid, role)
@@ -184,6 +184,6 @@ def test_expected_demo_correction_next_of_kin(env):
     assert sorted(b["auto_released"]) == sorted([pkg_id(conn, cid, "coordinator"), pkg_id(conn, cid, "receiving")])
     for role in ("coordinator", "receiving"):
         r = released(conn, cid, role)
-        assert (r["version_no"], r["released_by"]) == (2, "policy:transfer_policy:1")
+        assert (r["version_no"], r["released_by"]) == (2, "policy:transfer_policy:2")
         assert project(r)["next_of_kin"] == [("", "Sam Sample, partner, phone 0491 570 156", "")]
     assert released(conn, cid, "retrieval")["version_no"] == 1

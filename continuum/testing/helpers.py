@@ -46,10 +46,23 @@ def released(conn, case_id, role):
     return conn.execute("SELECT * FROM package_revs WHERE package_id = ? AND state = 'released'", (pkg_id(conn, case_id, role),)).fetchone()
 
 
+def confirm_supported(conn, case_id, skip=()):
+    """I25: bulk accept the allowlisted administrative candidates, then confirm every other supported
+    candidate individually with confirm_meaning, except rev ids or (property, item) pairs in skip."""
+    bulk = ops.accept_all_supported(conn, case_id, "u_referrer", version(conn, case_id))
+    confirmed = []
+    for c in bulk["needs_individual_confirmation"]:
+        if not c["text_found_in_source"] or c["rev_id"] in skip or (c["property"], c["item"]) in skip:
+            continue
+        ops.review(conn, c["rev_id"], "accept", "u_referrer", version(conn, case_id), confirm_meaning=True)
+        confirmed.append(c["rev_id"])
+    return {"bulk": bulk["accepted"], "confirmed": confirmed}
+
+
 def prepare_complete(conn, case_id):
-    """Steps 1 and 2 of the demo: capture, accept supported, reject the unsupported allergy, add allergy manually."""
+    """Steps 1 and 2 of the demo: capture, confirm supported values, reject the unsupported allergy, add allergy manually."""
     capture(conn, case_id)
-    ops.accept_all_supported(conn, case_id, "u_referrer", version(conn, case_id))
+    confirm_supported(conn, case_id)
     bad = conn.execute("SELECT rev_id FROM block_revs WHERE case_id = ? AND property = 'allergy' AND state = 'candidate'", (case_id,)).fetchone()
     if bad:
         ops.review(conn, bad["rev_id"], "reject", "u_referrer", version(conn, case_id))

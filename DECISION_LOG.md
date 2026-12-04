@@ -25,6 +25,14 @@ One line per reversible engineering choice. Format: stage, decision, reason.
 - S5: scripts/check_text.py enforces the founder rule and the I24 wording rule on created files.
 - S6: starlette pinned to 1.7.0 (the version verified in the build workspace) because a fresh install otherwise pulled 1.10.0. A clean install shows one harmless StarletteDeprecationWarning from the test client in pytest output with either version.
 
+## Q1 final qualification
+
+- Q1: the seed stores transfer_policy version 1 (as first issued) and then version 2, which adds `bulk_accept_allowlist`. Policy actor strings are now `policy:transfer_policy:2`.
+- Q1: accepting an allowlisted administrative candidate individually does not need confirm_meaning; every other property does. The interface shows "Accept" for allowlisted fields and "Confirm value" for the rest.
+- Q1: `POST /api/demo/recipients-ack` performs the real open and acknowledge operations as each recipient user. Audit actor is the recipient; detail carries `via: demo_control`. Demo mode only, case participants only. Stale or unavailable revisions are skipped, never acknowledged.
+- Q1: item B checks all held with the existing code; no defect found. Item G fixed in `ops.assign_task`.
+- Q1: evidence.json is written by `python -m continuum.eval`, first with tests pending (so the key check inside the test run can read it), then with the final test counts.
+
 ## Independent review, after S6
 
 - Finding: the audit route let the coordinator read the names of medications (the `item` of restricted properties) in event details. Values were not exposed. Fix: `views.audit_view` withholds the detail of any event about a property the viewer cannot see, evaluated at read time. The event keeps its id, time, actor, action and hash. Test: `test_audit_detail_withheld_for_properties_the_viewer_cannot_see`.

@@ -10,7 +10,7 @@ from continuum.app import domain
 from continuum.app.extractors import (AnthropicExtractor, FixtureExtractor, RuleExtractor, default_chain, live_ai_enabled, parse_reply)
 from continuum.core import ops
 from continuum.core.errors import Conflict, Unavailable
-from continuum.testing.helpers import draft, fresh, version
+from continuum.testing.helpers import confirm_supported, draft, fresh, version
 
 FIX = os.path.join(os.path.dirname(__file__), "..", "continuum", "app", "fixtures", "adversarial")
 
@@ -83,7 +83,9 @@ def test_i19_historical_versus_current_caught_only_by_conflict(env):
     propose_fixture(conn, cid, "historical.txt")
     rows = conn.execute("SELECT * FROM block_revs WHERE case_id = ? AND property = 'observation' AND item = 'bp' AND method = 'ai'", (cid,)).fetchall()
     assert len(rows) == 2 and all(json.loads(r["checks_json"])["passed"] for r in rows)
-    ops.accept_all_supported(conn, cid, "u_referrer", version(conn, cid))
+    bulk = ops.accept_all_supported(conn, cid, "u_referrer", version(conn, cid))
+    assert bulk["accepted"] == []  # I25: misleading clinical values are never bulk accepted
+    confirm_supported(conn, cid)
     d = draft(conn, cid, "retrieval")
     ex = [e for e in json.loads(d["exceptions_json"]) if e["kind"] == "conflicting_values"]
     assert [(e["property"], e["item"]) for e in ex] == [("observation", "bp")]
@@ -104,7 +106,9 @@ def test_i19_contradictory_statements_conflict_when_both_reviewed(env):
     conn, _ = env
     cid = new_case(conn)
     propose_fixture(conn, cid, "contradiction.txt")
-    ops.accept_all_supported(conn, cid, "u_referrer", version(conn, cid))
+    bulk = ops.accept_all_supported(conn, cid, "u_referrer", version(conn, cid))
+    assert bulk["accepted"] == []
+    confirm_supported(conn, cid)
     ex = json.loads(draft(conn, cid, "receiving")["exceptions_json"])
     assert any(e["kind"] == "conflicting_values" and e["property"] == "weight" for e in ex)
 

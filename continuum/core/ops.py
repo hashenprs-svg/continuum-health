@@ -67,14 +67,15 @@ def get_block(conn, rev_id):
     return r
 
 
-def _set_block_state(conn, rev_id, state, actor, now, reviewed=False):
+def _set_block_state(conn, rev_id, state, actor, now, reviewed=False, extra=None):
     if reviewed:
         conn.execute("UPDATE block_revs SET state = ?, state_changed_at = ?, reviewed_by = ?, reviewed_at = ? WHERE rev_id = ?",
                      (state, now, actor, now, rev_id))
     else:
         conn.execute("UPDATE block_revs SET state = ?, state_changed_at = ? WHERE rev_id = ?", (state, now, rev_id))
     row = get_block(conn, rev_id)
-    audit.append(conn, now, actor, f"block.{state}", case_id=row["case_id"], object_ref=rev_id, detail={"property": row["property"], "item": row["item"]})
+    audit.append(conn, now, actor, f"block.{state}", case_id=row["case_id"], object_ref=rev_id,
+                 detail={"property": row["property"], "item": row["item"], **(extra or {})})
 
 
 def _insert_block(conn, case_id, prop, item, value_text, unit_text, method, state, actor, now, source_id=None,
@@ -91,6 +92,11 @@ def _insert_block(conn, case_id, prop, item, value_text, unit_text, method, stat
     )
     audit.append(conn, now, actor, f"block.create.{state}", case_id=case_id, object_ref=rev_id, detail={"property": prop, "item": item or "", "method": method})
     return rev_id
+
+
+def bulk_allowlist(conn, case) -> set:
+    """I25: properties that may be accepted in bulk on textual support alone."""
+    return set(load_policy(conn, case["policy_name"])["doc"].get("bulk_accept_allowlist", []))
 
 
 def _vocab_check(conn, case, prop):
@@ -229,8 +235,9 @@ def propose(conn, case_id, source_id, extractors, actor):
                 "notes": notes, "change_id": blast["change_id"]}
 
 
-def review(conn, rev_id, decision, actor, expected_version, manual_value=None, manual_unit=""):
-    """decision: accept, reject, or replace (manual value). Always a human (I1)."""
+def review(conn, rev_id, decision, actor, expected_version, manual_value=None, manual_unit="", confirm_meaning=False):
+    """decision: accept, reject, or replace (manual value). Always a human (I1).
+    I25: accepting a property outside the bulk allowlist needs confirm_meaning=True from the caller."""
     with tx(conn):
         row = get_block(conn, rev_id)
         case = get_case(conn, row["case_id"])
@@ -244,7 +251,12 @@ def review(conn, rev_id, decision, actor, expected_version, manual_value=None, m
             checks = json.loads(row["checks_json"])
             if row["method"] != "manual" and not checks.get("passed"):
                 raise Invalid("candidate failed the support check and cannot be accepted as is. Enter a manual value instead.")
-            _set_block_state(conn, rev_id, "reviewed", actor, now, reviewed=True)
+            needs_confirm = row["property"] not in bulk_allowlist(conn, case)
+            if needs_confirm and confirm_meaning is not True:
+                raise Invalid("this value needs explicit confirmation of its meaning (confirm_meaning true). "
+                              "Text found in source does not establish negation, timing or attribution.")
+            _set_block_state(conn, rev_id, "reviewed", actor, now, reviewed=True,
+                             extra={"confirmed_meaning": True} if needs_confirm else {"bulk_allowlisted": True})
             conn.execute("UPDATE block_revs SET scope_org_id = COALESCE(scope_org_id, ?) WHERE rev_id = ?", (case["origin_org_id"], rev_id))
             if row["supersedes_rev"]:
                 prev = get_block(conn, row["supersedes_rev"])
@@ -273,16 +285,21 @@ def accept_all_supported(conn, case_id, actor, expected_version):
         authorise(conn, case_id, actor, "review")
         _check_version(case, expected_version)
         now = clock.now(conn)
-        accepted, slots = [], set()
-        for r in conn.execute("SELECT * FROM block_revs WHERE case_id = ? AND state = 'candidate' AND method != 'manual' ORDER BY seq", (case_id,)).fetchall():
-            if json.loads(r["checks_json"]).get("passed"):
-                _set_block_state(conn, r["rev_id"], "reviewed", actor, now, reviewed=True)
+        allow = bulk_allowlist(conn, case)
+        accepted, slots, needs = [], set(), []
+        for r in conn.execute("SELECT * FROM block_revs WHERE case_id = ? AND state = 'candidate' ORDER BY seq", (case_id,)).fetchall():
+            passed = r["method"] != "manual" and json.loads(r["checks_json"]).get("passed")
+            if not passed or r["property"] not in allow:
+                needs.append({"rev_id": r["rev_id"], "property": r["property"], "item": r["item"], "text_found_in_source": bool(passed)})
+                continue
+            if passed:
+                _set_block_state(conn, r["rev_id"], "reviewed", actor, now, reviewed=True, extra={"bulk_allowlisted": True})
                 conn.execute("UPDATE block_revs SET scope_org_id = COALESCE(scope_org_id, ?) WHERE rev_id = ?", (case["origin_org_id"], r["rev_id"]))
                 accepted.append(r["rev_id"])
                 slots.add(r["property"])
         _bump(conn, case_id)
         blast = affected(conn, {"case_id": case_id, "kind": "review", "ref": "accept_all_supported", "slots": sorted(slots), "reason": "Accepted supported candidates"}, actor, now)
-        return {"accepted": accepted, "change_id": blast["change_id"]}
+        return {"accepted": accepted, "needs_individual_confirmation": needs, "change_id": blast["change_id"]}
 
 
 def add_manual(conn, case_id, prop, item, value_text, unit_text, actor, expected_version, effective_at=None, expires_at=None, scope_org_id=None):
@@ -510,7 +527,7 @@ def _pkg_rev_for_recipient(conn, rev_id, actor):
     return rev, pkg
 
 
-def open_package(conn, rev_id, actor):
+def open_package(conn, rev_id, actor, via=None):
     with tx(conn):
         rev, pkg = _pkg_rev_for_recipient(conn, rev_id, actor)
         authorise(conn, pkg["case_id"], actor, "open")
@@ -520,11 +537,11 @@ def open_package(conn, rev_id, actor):
         now = clock.now(conn)
         if d["opened_at"] is None:
             conn.execute("UPDATE deliveries SET opened_at = ? WHERE package_rev_id = ? AND user_id = ?", (now, rev_id, actor))
-            audit.append(conn, now, actor, "delivery.opened", case_id=pkg["case_id"], object_ref=rev_id)
+            audit.append(conn, now, actor, "delivery.opened", case_id=pkg["case_id"], object_ref=rev_id, detail={"via": via} if via else None)
         return {"package_rev": rev_id, "opened_at": d["opened_at"] or now}
 
 
-def acknowledge(conn, rev_id, content_hash, actor, idem_key=None):
+def acknowledge(conn, rev_id, content_hash, actor, idem_key=None, via=None):
     """I7: bound to one revision by hash. A non current or stale revision is rejected with Conflict."""
     with tx(conn):
         rev, pkg = _pkg_rev_for_recipient(conn, rev_id, actor)
@@ -545,7 +562,8 @@ def acknowledge(conn, rev_id, content_hash, actor, idem_key=None):
         now = clock.now(conn)
         conn.execute("UPDATE deliveries SET acknowledged_at = ?, ack_idem_key = ?, opened_at = COALESCE(opened_at, ?) WHERE package_rev_id = ? AND user_id = ?",
                      (now, idem_key, now, rev_id, actor))
-        audit.append(conn, now, actor, "delivery.acknowledged", case_id=pkg["case_id"], object_ref=rev_id, detail={"content_hash": content_hash})
+        audit.append(conn, now, actor, "delivery.acknowledged", case_id=pkg["case_id"], object_ref=rev_id,
+                     detail={"content_hash": content_hash, **({"via": via} if via else {})})
         return {"package_rev": rev_id, "acknowledged_at": now, "replayed": False}
 
 
@@ -584,6 +602,11 @@ def assign_task(conn, case_id, title, actor, owner_role=None, owner_user_id=None
         raise Invalid("title is required")
     with tx(conn):
         authorise(conn, case_id, actor, "assign_task")
+        if package_rev_id is not None:
+            ref = conn.execute("SELECT p.case_id FROM package_revs pr JOIN packages p ON p.id = pr.package_id WHERE pr.rev_id = ?",
+                               (package_rev_id,)).fetchone()
+            if ref is None or ref["case_id"] != case_id:
+                raise NotFound("package revision on this case")  # evidence never crosses cases (I11)
         now = clock.now(conn)
         tid = new_id("task")
         conn.execute("INSERT INTO tasks(id, case_id, kind, title, owner_role, owner_user_id, assigned_by, package_rev_id, assigned_at, due_at, origin) "

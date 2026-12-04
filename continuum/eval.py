@@ -100,14 +100,97 @@ def modelled(counts):
             "manual_restatements_med_correction": 2, "manual_restatements_nok_correction": 2}
 
 
+def staged():
+    from fastapi.testclient import TestClient
+    import demo_stage
+    from continuum.app.main import create_app
+    app = create_app(os.path.join(tempfile.mkdtemp(prefix="continuum_stage_eval_"), "stage.db"), demo=True)
+    return demo_stage.run_beats(lambda: TestClient(app), out=lambda *_: None)
+
+
+def commit():
+    p = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True)
+    return p.stdout.strip() or "unknown"
+
+
+def evidence(tests, ost, lat, counts, lines, stage_res, adv, mod, machine):
+    from datetime import datetime, timezone
+    run = "python -m continuum.eval (this invocation)"
+    ev = {
+        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "commit": commit(),
+        "commit_note": "HEAD at generation time. This file is committed afterwards, so the commit that contains it is a later one.",
+        "data": "Synthetic data only. No figure here comes from a hospital.",
+        "measured": {
+            "tests": {"passed": tests["passed"], "failed": tests["failed"], "errors": tests["errors"], "summary": tests["summary"],
+                      "source": run + ": python -m pytest -q tests"},
+            "oracle": {"sequences": ost["sequences"], "mutations": ost["mutations"], "mismatches": ost["mismatches"],
+                       "post_check_failures": ost["post_check_failures"], "skipped": ost["skipped"], "by_kind": ost["by_kind"],
+                       "source": run + ": continuum.testing.oracle.run(sequences=200, steps=14)"},
+            "walkthrough": {"steps_passed": counts["steps_passed"], "steps": [{"step": i + 1, "result": l} for i, l in enumerate(lines)],
+                            "source": run + ": scripts/demo_walkthrough.py run in process over HTTP"},
+            "staged_demo": {"staged": stage_res["staged"], "beats": stage_res["beats"],
+                            "source": run + ": scripts/demo_stage.py run_beats in process over HTTP"},
+            "benchmark": {"methodology": "In process, in memory SQLite, seeded demo case after the first release. compile: compile_package on the receiving "
+                                         "package. affected: affected() for a medication slot change with no state change. correction_end_to_end: ops.correct "
+                                         "submitted as reviewed, alternating two values, including invalidation, drafts and audit. Wall clock via time.perf_counter.",
+                          "machine": machine, "operations": lat, "source": run + ": continuum.eval.latency(n=200)"},
+            "structural_counts": {"capture_events": counts["capture_events"], "individual_confirmations": counts["individual_confirmations"],
+                                  "bulk_accepted": counts["bulk_accepted"], "review_actions": counts["review_actions"],
+                                  "packages_released": counts["packages_produced"], "reissued": counts["reissued"],
+                                  "acknowledgements_preserved": counts["acks_preserved"], "acknowledgements_recorded": counts["acks_recorded"],
+                                  "missing_detected": counts["missing_detected"], "unsupported_caught": counts["unsupported_caught"],
+                                  "audit_events": counts["audit_events"], "live_ai_calls": counts["usage_calls"],
+                                  "source": run + ": scripts/demo_walkthrough.py"},
+            "adversarial_fixtures": {"results": adv, "source": run + ": continuum.eval.adversarial()"},
+        },
+        "modelled": {
+            "is_measurement": False,
+            "statement": "A model built on the challenge owner's description of the problem. Not a measurement. No durations. Mandatory clinical calls, "
+                         "including the direct communication CONTINUUM requires after a clinical correction or dispute, are not counted as removable.",
+            "assumptions": ["In a manual workflow the referring clinician briefs each of the three recipients separately.",
+                            "Each briefing restates every item that recipient needs, using the synthetic templates in continuum/app/domain.py.",
+                            "A correction is restated to each recipient who holds the item, and the sender must work out who that is."],
+            "template_sizes": mod["template_sizes"],
+            "repeated_entry_comparison": {"manual_item_statements_initial": mod["manual_entry_events_initial"],
+                                          "continuum_capture_events": mod["continuum_capture_events"],
+                                          "manual_recipients_to_restate_medication_correction": mod["manual_restatements_med_correction"],
+                                          "manual_recipients_to_restate_next_of_kin_correction": mod["manual_restatements_nok_correction"]},
+            "source": "continuum/app/domain.py templates; assumptions above",
+        },
+        "implemented": ["Transfer workflow: capture, extraction with span checks, individual clinical confirmation (I25), allowlisted bulk accept, three packages, one release, open and acknowledge by hash",
+                        "Selective invalidation with oracle and hand specified tests", "Administrative auto release by explicit allowlist (I21)",
+                        "Overdue acknowledgement follow up task", "Evidence receipts and hash chained audit", "Read time revocation (I20)",
+                        "Four role interface with blast radius view, polling every 2 seconds", "Credential and protocol examples on the same core",
+                        "Live extractor gated behind ANTHROPIC_API_KEY and CONTINUUM_ALLOW_LIVE_AI=1, tested with mocked HTTP",
+                        "Demo staging script and demo acknowledge control recorded as the real recipients"],
+        "deferred": ["Real integration with hospital worklists, retrieval services and approved channels", "Clinical validation of templates and roles",
+                     "Passwords and device bound sessions", "Protocol documents with structured location fields"],
+        "known_limitations": ["The span check proves textual support only; negation, timing and attribution need human confirmation",
+                              "A policy change marks every package on that policy stale even when visible content is unchanged",
+                              "Acknowledgement due times are invented", "macOS run not verified in the build workspace",
+                              "Demo controls can be used by any case participant in demo mode"],
+        "claims_not_made": ["No claim that calls are eliminated", "No clinical accuracy or safety claim", "No certification, compliance or FHIR conformance",
+                            "No production readiness", "No real world results or hospital durations", "No claim that updates are instant"],
+    }
+    with open(os.path.join(ROOT, "evidence.json"), "w", encoding="utf-8") as f:
+        json.dump(ev, f, indent=1, ensure_ascii=False)
+        f.write("\n")
+    return ev
+
+
 def write(md_path=os.path.join(ROOT, "EVALUATION.md")):
     t0 = time.time()
-    tests = run_tests()
     from continuum.testing import oracle
     ost, _ = oracle.run(sequences=200, steps=14)
     lat = latency()
     counts, lines = walkthrough()
+    stage_res = staged()
     adv = adversarial()
+    machine0 = f"{platform.system()} {platform.machine()}, Python {platform.python_version()}"
+    pending = {"passed": None, "failed": None, "errors": None, "summary": "pending: test run in progress"}
+    evidence(pending, ost, lat, counts, lines, stage_res, adv, modelled(counts), machine0)
+    tests = run_tests()
     mod = modelled(counts)
     adv_caught = sum(v["unsupported_caught"] for v in adv.values())
     machine = f"{platform.system()} {platform.machine()}, Python {platform.python_version()}"
@@ -149,7 +232,8 @@ The interface refreshes every 2 seconds by polling, so a change appears in anoth
 
 - Steps passed: {counts['steps_passed']} of 8
 - Capture events: {counts['capture_events']}
-- Review actions: {counts['review_actions']} (one accept all action for supported candidates, one rejection, one manual entry)
+- Review actions: {counts['review_actions']} (one bulk accept covering {counts['bulk_accepted']} allowlisted administrative values, {counts['individual_confirmations']} individual confirmations of clinical and identity values with confirm_meaning, one rejection, one manual entry)
+- Staged 90 second demo: {sum(b['passed'] for b in stage_res['beats'])} of {len(stage_res['beats'])} beats passed (scripts/demo_stage.py)
 - Package revisions released: {counts['packages_produced']} (3 at first release, 2 after the medication correction, 2 automatic administrative reissues)
 - Reissued after the medication quantity correction: {counts['reissued'][0]['reissued']} of {counts['reissued'][0]['total']} packages
 - Reissued after the next of kin phone correction: {counts['reissued'][1]['reissued']} of {counts['reissued'][1]['total']} packages
@@ -193,6 +277,7 @@ Evaluation run time: {time.time() - t0:.1f} seconds.
 """
     with open(md_path, "w", encoding="utf-8") as f:
         f.write(md)
+    evidence(tests, ost, lat, counts, lines, stage_res, adv, mod, machine)
     return {"tests": tests, "oracle": ost, "latency": lat, "walkthrough": counts, "adversarial": adv}
 
 

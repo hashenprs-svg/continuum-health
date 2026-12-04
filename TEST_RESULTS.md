@@ -2,26 +2,32 @@
 
 Recorded from real runs in the build workspace (Linux, Python 3.13) on Saturday 5 December 2026. Synthetic data only.
 
-## Full suite
+## Full suite (Q1 final qualification)
 
-Command: `python -m pytest -q tests`. Result of the final S6 run: **68 passed, 0 failed** (66 at the end of S6, plus 2 added by independent review).
+Command: `python -m pytest -q tests`. Result recorded by `python -m continuum.eval` in evidence.json: **89 passed, 0 failed**. The S6 baseline was 66 passed (tag baseline-s6, plus 2 review tests in d531444).
 
 | File | Tests | Covers |
 | :- | -: | :- |
 | tests/test_core_invariants.py | 32 | directive section 14 items, I1 to I18, I21, I23 |
-| tests/test_expected_outputs.py | 10 | I22 hand specified expected outputs (each role, missing slot, disputed, expired, hidden field, multi valued slot, both demo corrections) |
+| tests/test_qualification.py | 16 | I25 clinical review (including 4 parametrised adversarial fixtures), administrative path isolation (item B), task case check (item G) |
+| tests/test_api.py | 11 | sessions, error format, I20 revocation on every read route, audit detail withholding, demo control limits, idempotent release, stale ack 409, full walkthrough over HTTP |
+| tests/test_expected_outputs.py | 10 | I22 hand specified expected outputs |
 | tests/test_extraction.py | 12 | I18, I19 adversarial fixtures, mocked live extractor, timeout and provider unavailable, live gating |
-| tests/test_api.py | 11 | sessions, error format, I20 revocation on every read route, idempotent release, stale ack 409, full walkthrough over HTTP |
+| tests/test_demo_and_evidence.py | 5 | staged 90 second demo beats over HTTP, demo acknowledge control, live AI readiness check with mocked HTTP, evidence.json keys |
 | tests/test_examples.py | 2 | credential demo, protocol example |
 | tests/test_oracle_property.py | 1 | oracle property test |
 
 ## Oracle property test
 
-Final suite run (data/oracle_last_run.json): **200 sequences, 2077 mutations checked, 0 mismatches**, 0 post operation recompile failures, 723 attempted steps skipped as not applicable or refused by an invariant. Mutation kinds: add candidate, review, reject, dispute, supersede, add with expiry or future effective time, clock advance, template change, policy visibility change, release, manual entry. Counts vary slightly between runs because identifiers are random. The oracle found one real defect during S1 (a block that becomes effective later was not tracked when the fingerprint did not change); it was fixed and the run then showed 0 mismatches.
+Eval run (evidence.json, measured.oracle): **200 sequences, 2077 mutations checked, 0 mismatches**, 0 post operation recompile failures, 723 skipped steps. A separate full suite run (data/oracle_last_run.json) recorded 200 sequences, 2075 mutations, 0 mismatches. Counts vary slightly between runs because identifiers are random. The oracle found one real defect during S1; it was fixed.
+
+## Item B findings
+
+No defect found. A correction keeps the property and item of the block it supersedes (no API field can redirect it; the database trigger also forbids it). Auto release did not fire when a clinical correction, a clinical dispute or a clinical conflict was pending on the same package; the administrative change waited with the clinical change for authorised release, and the released version still held the old clinical value. Users without the correct permission were refused; a role given correct without review could only propose a candidate, which never auto released.
 
 ## Demo walkthrough
 
-`python scripts/demo_walkthrough.py`: 8 of 8 steps passed (in process). Also passed against a live uvicorn server with httpx during S3 interface checks.
+`python scripts/demo_walkthrough.py`: 8 of 8 steps passed (in process). Step 1 now bulk accepts 3 allowlisted administrative values and confirms 20 clinical and identity values individually through the review route. `python scripts/demo_stage.py`: 7 of 7 beats passed (in process). Also passed against a live uvicorn server with httpx during S3 interface checks.
 
 ## Interface checks (manual, Playwright in the build workspace)
 

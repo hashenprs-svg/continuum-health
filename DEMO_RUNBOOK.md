@@ -2,6 +2,24 @@
 
 NON-CLINICAL PROTOTYPE. SYNTHETIC DATA ONLY.
 
+## 90 second judged demo
+
+Before the call (not on screen): `./run.sh`, then in a second terminal `.venv/bin/python scripts/demo_stage.py http://127.0.0.1:8000`. This resets the demo and, through the real API, captures the synthetic summary, bulk accepts the three allowlisted administrative values, confirms every other supported value individually except heart rate, and leaves the unsupported allergy candidate held. Sign in as the referrer (Dr Mira Castellan) in the browser. Every screen then shows real state from real operations. To rehearse the whole sequence without a browser: `.venv/bin/python scripts/demo_stage.py http://127.0.0.1:8000 beats` (then stage again before the call).
+
+| Time | Beat, what to click | What to say |
+| :- | :- | :- |
+| 0 to 12 s | 1. Capture and review tab: source beside candidates. On Observation (hr) press "Confirm value" | "Captured once. Each value is tied to the words it came from, and clinical values are confirmed one at a time, because text in the source is not the same as the right meaning." |
+| 12 to 25 s | 2. Packages and release: allergy missing, listed once for two teams. Capture and review: on the held allergy candidate press "Enter manual value", type Penicillin, rash, reported by patient | "The extractor invented 'no known allergies'. It was held back. The gap shows once, for the two teams that need it." |
+| 25 to 37 s | 3. Packages and release: three drafts ticked, press "Release ticked drafts" | "Three tailored packages, one release. Each is now available in that team's worklist." |
+| 37 to 45 s | 4. Header: "Demo: recipients open and acknowledge" | "Each team acknowledges the exact version it saw. This button performs the real acknowledgements as those users and is marked as a demo control in the audit." |
+| 45 to 58 s | 5. Capture and review, Reviewed information: "Correct" on ondansetron, 4 mg to 8 mg, keep "Submit as reviewed" | "A quantity was wrong. One correction, with a direct communication notice." |
+| 58 to 72 s | 6. Blast radius opens on its own | "Only retrieval and receiving are stale. The coordinator is unchanged and keeps its acknowledgement." |
+| 72 to 90 s | 7. Packages and release: release the two version 2 drafts. Header: "Demo: acknowledge, skip retrieval". Optionally "Advance clock 20 min" | "Version 2 goes only where it matters. Receiving has confirmed; retrieval is outstanding, and once overdue a follow up task appears for the coordinator. Clinical acceptance still reads: not recorded in CONTINUUM." |
+
+If the second acknowledge button is not visible, the one line equivalent is: `curl -X POST http://127.0.0.1:8000/api/demo/recipients-ack -H 'content-type: application/json' -b <referrer session cookie> -d '{"skip": ["retrieval"]}'`. Using the button is simpler.
+
+## Full eight step runbook
+
 ## Before the pitch
 
 - Python 3.11 or later must be installed. On the Mac the default `python3` is 3.9.6, so if run.sh says no suitable Python was found, run `brew install python@3.12` and rerun.
@@ -14,7 +32,7 @@ NON-CLINICAL PROTOTYPE. SYNTHETIC DATA ONLY.
 
 | Step | Who, what to click | What to say (one line) |
 | :- | :- | :- |
-| 1 | Referrer: Capture and review, "Load synthetic summary", "Capture and propose", then "Accept all with text found in source" | "Captured once. Every candidate is tied to the exact words it came from, and the one the extractor made up about allergies is held back." |
+| 1 | Referrer: Capture and review, "Load synthetic summary", "Capture and propose", then "Accept low risk administrative fields only", then "Confirm value" on each clinical and identity candidate | "Captured once. Every candidate is tied to the exact words it came from; clinical values are confirmed one at a time, and the one the extractor made up about allergies is held back." |
 | 2 | Referrer: Reject the unsupported allergy candidate, "Add a value manually" with property allergy | "Allergy was missing for two teams, listed once. Only those two drafts changed; the coordinator never asked for it." |
 | 3 | Referrer: Packages and release, "Release ticked drafts". Each recipient: "Acknowledge version 1" | "One release, three tailored packages. Each team acknowledges the exact version it saw." |
 | 4 | Referrer: Reviewed information, "Correct" on ondansetron, change 4 mg to 8 mg, keep "Submit as reviewed". The Blast radius tab opens | "Only retrieval and receiving go stale, with a direct communication notice. The coordinator keeps its acknowledgement because nothing it holds changed." |

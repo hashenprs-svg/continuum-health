@@ -22,11 +22,20 @@ brew install python@3.12
 .venv/bin/python scripts/demo_walkthrough.py http://127.0.0.1:8000   # against the running app (resets demo data)
 ```
 
+## 90 second judged demo
+
+```
+.venv/bin/python scripts/demo_stage.py http://127.0.0.1:8000          # pre stage before the call
+.venv/bin/python scripts/demo_stage.py http://127.0.0.1:8000 beats    # rehearse all seven beats
+```
+
+See the top of DEMO_RUNBOOK.md. To check an Anthropic key without spending: `.venv/bin/python scripts/check_live_ai.py` (models list only).
+
 ## Tests and evaluation
 
 ```
 .venv/bin/python -m pytest -q tests
-.venv/bin/python -m continuum.eval          # rewrites EVALUATION.md from real runs
+.venv/bin/python -m continuum.eval          # rewrites EVALUATION.md and evidence.json from real runs
 .venv/bin/python examples/credential_demo.py
 .venv/bin/python examples/protocol_demo.py
 ```

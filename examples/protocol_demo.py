@@ -68,8 +68,8 @@ def build(conn):
     v = lambda: conn.execute("SELECT version FROM cases WHERE id = ?", (case,)).fetchone()["version"]
     _sa, ra = page(conn, case, "a_v3", "passage_hospital_a")
     _sb, rb = page(conn, case, "b_v7", "passage_hospital_b")
-    ops.review(conn, ra, "accept", "u_owner", v())
-    ops.review(conn, rb, "accept", "u_owner", v())
+    ops.review(conn, ra, "accept", "u_owner", v(), confirm_meaning=True)
+    ops.review(conn, rb, "accept", "u_owner", v(), confirm_meaning=True)
     return case, ra, rb, v
 
 

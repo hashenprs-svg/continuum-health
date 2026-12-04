@@ -9,7 +9,7 @@ from continuum.app import domain
 from continuum.core import audit, compiler, ops, views
 from continuum.core.config import load_policy, load_template
 from continuum.core.errors import Conflict, Invalid, NotAuthorised, NotFound
-from continuum.testing.helpers import (ack, block, capture, draft, fresh, head, pkg_id, prepare_complete, release_all, released, version)
+from continuum.testing.helpers import (ack, block, capture, confirm_supported, draft, fresh, head, pkg_id, prepare_complete, release_all, released, version)
 
 
 @pytest.fixture
@@ -33,7 +33,7 @@ def _ready(conn, case_id):
 def test_missing_evidence_allergy_listed_once_for_two_roles(env):
     conn, cid = env
     capture(conn, cid)
-    ops.accept_all_supported(conn, cid, "u_referrer", version(conn, cid))
+    confirm_supported(conn, cid)
     miss = {r: json.loads(draft(conn, cid, r)["missing_json"]) for r in ("coordinator", "retrieval", "receiving")}
     assert miss == {"coordinator": [], "retrieval": ["allergy"], "receiving": ["allergy"]}
 
@@ -141,7 +141,7 @@ def test_changed_requirements_only_affect_packages_using_template(env):
 def test_newly_available_evidence_affects_incomplete_output_only(env):
     conn, cid = env
     capture(conn, cid)
-    ops.accept_all_supported(conn, cid, "u_referrer", version(conn, cid))
+    confirm_supported(conn, cid)
     coord_before = head(conn, cid, "coordinator")["rev_id"]
     res = ops.add_manual(conn, cid, "allergy", "", "Penicillin, rash", "", "u_referrer", version(conn, cid))
     assert {a["recipient_role"] for a in res["blast"]["affected"]} == {"retrieval", "receiving"}
@@ -198,9 +198,9 @@ def test_concurrent_edits_stale_expected_version(env):
     capture(conn, cid)
     v = version(conn, cid)
     c1, c2 = [r["rev_id"] for r in conn.execute("SELECT rev_id FROM block_revs WHERE case_id = ? AND state = 'candidate' LIMIT 2", (cid,))]
-    ops.review(conn, c1, "accept", "u_referrer", v)
+    ops.review(conn, c1, "accept", "u_referrer", v, confirm_meaning=True)
     with pytest.raises(Conflict):
-        ops.review(conn, c2, "accept", "u_referrer", v)
+        ops.review(conn, c2, "accept", "u_referrer", v, confirm_meaning=True)
 
 
 def test_stale_acknowledgement_rejected(env):
@@ -260,7 +260,7 @@ def test_unacknowledged_correction_and_overdue_escalation(env):
     assert len(res["followup_tasks"]) == 1
     t = conn.execute("SELECT * FROM tasks WHERE id = ?", (res["followup_tasks"][0],)).fetchone()
     assert (t["owner_role"], t["owner_user_id"], t["origin"], t["accepted_at"]) == ("coordinator", None, "ack_overdue_followup_v1", None)
-    assert t["assigned_by"] == "policy:transfer_policy:1"
+    assert t["assigned_by"] == "policy:transfer_policy:2"
     for u in ("u_referrer", "u_coord"):
         assert [o["recipient_role"] for o in views.worklist(conn, u)["overdue"]] == ["retrieval"]
     assert ops.tick(conn, advance_minutes=5)["followup_tasks"] == []  # no duplicates
@@ -367,7 +367,7 @@ def test_auto_release_only_for_allowlisted_admin_fields(env):
     rel = {a["recipient_role"]: a.get("auto_released") for a in out["blast"]["affected"]}
     assert set(rel) == {"coordinator", "receiving"}
     for r in rel.values():
-        assert r["actor"] == "policy:transfer_policy:1" and r["policy"]["sha256"]
+        assert r["actor"] == "policy:transfer_policy:2" and r["policy"]["sha256"]
     assert out["direct_contact"] is None
     # identity is tagged administrative but not allowlisted: it must wait.
     ident = block(conn, cid, "identity")

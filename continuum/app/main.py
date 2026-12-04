@@ -52,6 +52,7 @@ class ReviewIn(BaseModel):
     expected_version: int
     value_text: str | None = None
     unit_text: str = ""
+    confirm_meaning: bool = False
 
 
 class AcceptAllIn(BaseModel):
@@ -118,6 +119,11 @@ class FaultIn(BaseModel):
     kind: str = "delivery"
     key: str
     on: bool = True
+
+
+class RecipientsAckIn(BaseModel):
+    case_id: str | None = None
+    skip: list[str] = []
 
 
 class RedeliverIn(BaseModel):
@@ -265,7 +271,8 @@ def create_app(db_path: str | None = None, demo: bool | None = None) -> FastAPI:
 
     @app.post("/api/blocks/{rev_id}/review")
     def review(rev_id: str, body: ReviewIn, user=Depends(current_user), conn=Depends(get_conn)):
-        return ops.review(conn, rev_id, body.decision, user, body.expected_version, body.value_text, body.unit_text)
+        return ops.review(conn, rev_id, body.decision, user, body.expected_version, body.value_text, body.unit_text,
+                          confirm_meaning=body.confirm_meaning)
 
     @app.post("/api/blocks/{rev_id}/dispute")
     def dispute(rev_id: str, body: DisputeIn, user=Depends(current_user), conn=Depends(get_conn)):
@@ -395,6 +402,39 @@ def create_app(db_path: str | None = None, demo: bool | None = None) -> FastAPI:
         require_participant(conn, user)
         ops.set_fault(conn, body.kind, body.key, body.on)
         return {"ok": True}
+
+    @app.post("/api/demo/recipients-ack")
+    def demo_recipients_ack(body: RecipientsAckIn | None = None, _=Depends(require_demo), user=Depends(current_user), conn=Depends(get_conn)):
+        """Demo control: performs the real open and acknowledge operations as each recipient user for the
+        current released revision of their package. Audit actor is the recipient, detail via demo_control."""
+        body = body or RecipientsAckIn()
+        require_participant(conn, user)
+        case_id = body.case_id or conn.execute(
+            "SELECT case_id FROM participants WHERE user_id = ? ORDER BY case_id LIMIT 1", (user,)).fetchone()["case_id"]
+        if not ops.roles_of(conn, case_id, user):
+            raise NotAuthorised("demo controls need a participant on this case")
+        from continuum.core.compiler import released_rev
+        done, skipped = [], []
+        for pkg in conn.execute("SELECT * FROM packages WHERE case_id = ? ORDER BY recipient_role", (case_id,)).fetchall():
+            role = pkg["recipient_role"]
+            rel = released_rev(conn, pkg["id"])
+            if rel is None:
+                skipped.append({"role": role, "reason": "not released"})
+                continue
+            if role in body.skip:
+                skipped.append({"role": role, "reason": "skipped on request"})
+                continue
+            for d in conn.execute("SELECT * FROM deliveries WHERE package_rev_id = ?", (rel["rev_id"],)).fetchall():
+                if d["acknowledged_at"]:
+                    skipped.append({"role": role, "user_id": d["user_id"], "reason": "already acknowledged"})
+                    continue
+                if not d["available_at"] or rel["stale_reason"]:
+                    skipped.append({"role": role, "user_id": d["user_id"], "reason": "stale or not available"})
+                    continue
+                ops.open_package(conn, rel["rev_id"], d["user_id"], via="demo_control")
+                r = ops.acknowledge(conn, rel["rev_id"], rel["content_hash"], d["user_id"], idem_key=f"demo-{rel['rev_id']}-{d['user_id']}", via="demo_control")
+                done.append({"role": role, "user_id": d["user_id"], "rev_id": rel["rev_id"], "version_no": rel["version_no"], "acknowledged_at": r["acknowledged_at"]})
+        return {"acknowledged": done, "skipped": skipped, "note": "Real open and acknowledge operations recorded as each recipient, marked via demo_control."}
 
     @app.get("/api/demo/summary-text")
     def demo_summary(_=Depends(require_demo), user=Depends(current_user)):

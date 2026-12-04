@@ -1,11 +1,11 @@
 # Project state
 
-- Completed stages: S0, S1, S2, S3, S4, S5, S6. Nothing cut from the stop loss list. Protocol example built (minimal).
-- Git commit: the final S6 commit (`git log -1`). Archives in dist/ match it.
-- Test counts: 68 passed, 0 failed (`python -m pytest -q tests`). Same in a clean extract with a fresh virtual environment.
-- Oracle: 200 sequences, 2077 mutations, 0 mismatches in the final suite run (TEST_RESULTS.md).
-- Walkthrough: 8 of 8 steps, in process and against a server started by run.sh from a clean extract.
-- Text check: 0 em dash characters, 0 double hyphens in documents, 0 over claiming wording hits.
-- Known defects: none failing. Limitations in HANDOFF.md.
-- Unresolved assumptions: ASSUMPTIONS.md (roles unvalidated with Dr Anu G, synthetic templates, invented due times, model name and credits unverified).
-- Next executable action: rehearse DEMO_RUNBOOK.md on the founder's Mac with Python 3.11 or later installed.
+- Completed: stages S0 to S6 (tag baseline-s6), coordinator review commit d531444, and Q1 final qualification (items A to G).
+- Git commit: the "Q1: final qualification" commit (`git log -1`). dist/ archives were NOT rebuilt in Q1; the coordinator does the export.
+- Test counts: 89 passed, 0 failed (`python -m pytest -q tests`, recorded in evidence.json).
+- Oracle: 200 sequences, 2077 mutations, 0 mismatches (evidence.json).
+- Walkthrough: 8 of 8 steps (3 bulk accepted, 20 individual confirmations). Staged judged demo: 7 of 7 beats.
+- Text check: run `python scripts/check_text.py` (0 at the Q1 commit).
+- Known defects: none failing. Item B found no defect. Limitations in HANDOFF.md.
+- Unresolved assumptions: ASSUMPTIONS.md.
+- Next executable action: coordinator export (zip and bundle) and Mac rehearsal of the 90 second demo in DEMO_RUNBOOK.md.

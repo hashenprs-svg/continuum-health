@@ -133,6 +133,7 @@ def case_view(conn, case_id, user_id):
     return {"id": case["id"], "kind": case["kind"], "subject_label": case["subject_label"], "version": case["version"],
             "origin_org_id": case["origin_org_id"], "created_at": case["created_at"], "participants": parts, "my_roles": my_roles,
             "my_actions": actions, "attestations": attestation_status(conn, case_id), "policy": {"name": pol["name"], "version": pol["version"]},
+            "bulk_accept_allowlist": pol["doc"].get("bulk_accept_allowlist", []),
             "now": clock.now(conn), "role": role}
 
 

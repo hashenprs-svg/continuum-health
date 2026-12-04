@@ -26,7 +26,7 @@ def expect(cond, msg):
 
 def run(make_client, out=print):
     """make_client() returns a fresh HTTP client with its own cookie jar. Returns structural counts."""
-    counts = {"capture_events": 0, "review_actions": 0, "packages_produced": 0, "reissued": [], "acks_preserved": 0,
+    counts = {"capture_events": 0, "review_actions": 0, "bulk_accepted": 0, "individual_confirmations": 0, "packages_produced": 0, "reissued": [], "acks_preserved": 0,
               "missing_detected": 0, "unsupported_caught": 0, "steps_passed": 0}
     anon = make_client()
     r = anon.post("/api/demo/reset")
@@ -57,11 +57,22 @@ def run(make_client, out=print):
     counts["unsupported_caught"] += len(unsupported)
     acc = j(ref.post(f"/api/cases/{case_id}/blocks/accept-supported", json={"expected_version": ver()}))
     counts["review_actions"] += 1
+    counts["bulk_accepted"] = len(acc["accepted"])
+    counts["individual_confirmations"] = 0
+    for cand in acc["needs_individual_confirmation"]:
+        if not cand["text_found_in_source"]:
+            continue
+        r = ref.post(f"/api/blocks/{cand['rev_id']}/review", json={"decision": "accept", "expected_version": ver()})
+        expect(r.status_code == 422, "a clinical value must not be accepted without confirm_meaning")
+        j(ref.post(f"/api/blocks/{cand['rev_id']}/review", json={"decision": "accept", "confirm_meaning": True, "expected_version": ver()}))
+        counts["individual_confirmations"] += 1
+        counts["review_actions"] += 1
     miss = j(ref.get(f"/api/cases/{case_id}/packages"))["consolidated_missing"]
     counts["missing_detected"] = len(miss)
     expect(miss == [{"property": "allergy", "roles": ["receiving", "retrieval"]}], f"unexpected missing list {miss}")
-    out(f"1. Captured once. Extractor: {prop['origin']}. {len(prop['candidates'])} candidates, {len(acc['accepted'])} accepted as "
-        f"text found in source, {len(unsupported)} unsupported held back ({', '.join(x['property'] for x in unsupported)}). "
+    out(f"1. Captured once. Extractor: {prop['origin']}. {len(prop['candidates'])} candidates: {counts['bulk_accepted']} low risk administrative "
+        f"values bulk accepted, {counts['individual_confirmations']} clinical and identity values confirmed one by one, "
+        f"{len(unsupported)} unsupported held back ({', '.join(x['property'] for x in unsupported)}). "
         f"Missing, listed once: allergy for retrieval and receiving.")
     counts["steps_passed"] += 1
 
@@ -143,7 +154,7 @@ def run(make_client, out=print):
     blast2 = j(ref.get(f"/api/cases/{case_id}/blast", params={"change": corr2["change_id"]}))
     aff2 = sorted(a["recipient_role"] for a in blast2["affected"])
     actors = sorted({a["auto_released"]["actor"] for a in blast2["affected"] if a.get("auto_released")})
-    expect(aff2 == ["coordinator", "receiving"] and actors == ["policy:transfer_policy:1"], f"step 7 {aff2} {actors}")
+    expect(aff2 == ["coordinator", "receiving"] and actors == ["policy:transfer_policy:2"], f"step 7 {aff2} {actors}")
     expect(corr2["direct_contact"] is None, "administrative correction should not create a clinical direct contact task")
     p = pk()
     counts["packages_produced"] += 2

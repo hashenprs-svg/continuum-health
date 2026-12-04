@@ -5,6 +5,9 @@ Facts the pitch may quote. Each comes from a file and command in this repository
 | Fact | Source file | Command |
 | :- | :- | :- |
 | The scripted eight step demo passes end to end over the HTTP API | scripts/demo_walkthrough.py | `python scripts/demo_walkthrough.py` |
+| Clinical values are never accepted in bulk: in the walkthrough 3 administrative values were bulk accepted and 20 clinical and identity values were confirmed one by one | evidence.json, measured.structural_counts | `python -m continuum.eval` |
+| The 90 second judged demo path passes all 7 beats on real operations | evidence.json, measured.staged_demo | `python scripts/demo_stage.py` |
+| Measured and modelled figures, with the source of each, in one machine readable file | evidence.json | `python -m continuum.eval` |
 | After the medication correction, 2 of 3 packages were reissued and the third kept its acknowledgement | EVALUATION.md, structural counts | `python -m continuum.eval` |
 | After the next of kin correction, 2 of 3 packages were reissued automatically under a named policy | EVALUATION.md | `python -m continuum.eval` |
 | One capture produced three recipient specific packages; a missing allergy needed by two teams was listed once | EVALUATION.md | `python -m continuum.eval` |

@@ -107,7 +107,7 @@ def _apply(conn, rng, kind, case, source):
         rows = conn.execute("SELECT rev_id FROM block_revs WHERE case_id = ? AND state = 'candidate'", (case,)).fetchall()
         if not rows:
             raise CoreError("none")
-        r = ops.review(conn, rng.choice(rows)["rev_id"], "accept", "u_referrer", _version(conn, case))
+        r = ops.review(conn, rng.choice(rows)["rev_id"], "accept", "u_referrer", _version(conn, case), confirm_meaning=True)
         return _blast_of(conn, r["change_id"])
     if kind == "reject":
         rows = conn.execute("SELECT rev_id FROM block_revs WHERE case_id = ? AND state = 'candidate'", (case,)).fetchall()

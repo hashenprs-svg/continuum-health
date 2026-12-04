@@ -10,6 +10,14 @@ State at the end of S6. Resume from PROJECT_STATE.md.
 - Credential example and minimal protocol example on the same core.
 - Live Anthropic extractor implemented, gated behind ANTHROPIC_API_KEY and CONTINUUM_ALLOW_LIVE_AI=1, tested with mocked HTTP only.
 
+## Added in Q1 final qualification
+
+- I25: clinical and identity values are confirmed one at a time (confirm_meaning); bulk accept covers only the policy's allowlisted administrative fields.
+- Task references are checked to stay within their case (item G).
+- `scripts/demo_stage.py` pre stages the 90 second judged demo; header buttons "Demo: recipients open and acknowledge" and "Demo: acknowledge, skip retrieval" perform real acknowledgements as the recipients, marked via demo_control.
+- `scripts/check_live_ai.py` checks a key against the models list only (no paid request). Not run against the network in the build.
+- `python -m continuum.eval` writes evidence.json with measured and modelled sections kept apart.
+
 ## Start and rehearse
 
 ```
@@ -21,7 +29,8 @@ On the Mac, install Python 3.11 or later first if needed: `brew install python@3
 
 ## Archives
 
-- dist/continuum-source.zip (git archive of the final commit)
+- dist/ was built at S6 and is stale after Q1. The coordinator rebuilds it after review.
+- dist/continuum-source.zip (git archive)
 - dist/continuum.bundle (full history; clone with `git clone continuum.bundle continuum`)
 dist/ is ignored by Git.
 
@@ -35,4 +44,4 @@ dist/ is ignored by Git.
 
 ## Exact next action
 
-Rehearse DEMO_RUNBOOK.md on the founder's Mac. If anything fails, run `python -m pytest -q tests` there and record the result in TEST_RESULTS.md.
+Coordinator export, then rehearse the 90 second demo in DEMO_RUNBOOK.md on the founder's Mac. If anything fails, run `python -m pytest -q tests` there and record the result in TEST_RESULTS.md.
