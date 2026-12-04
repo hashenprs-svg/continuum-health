@@ -259,7 +259,7 @@ export function packagesHtml() {
     </div>
     <div class="comp-wires" aria-hidden="true"><span></span><span></span><span></span></div>
     <div class="pkg-cols">${cols}</div>
-    <div class="release-bar" id="release-bar" tabindex="-1"><div class="rb-text"><p class="rb-title">Release ${ready.length ? `${ready.length} ticked draft${ready.length > 1 ? "s" : ""}` : ""}</p><p class="hint">One action, each draft bound to its content hash. Recipients then see "Available in worklist". Release readiness is not clinical completeness, and release does not mean opened, acknowledged or accepted.</p></div>
+    <div class="release-bar${ready.length ? "" : " idle"}" id="release-bar" tabindex="-1"><div class="rb-text"><p class="rb-title">Release ${ready.length ? `${ready.length} ticked draft${ready.length > 1 ? "s" : ""}` : ""}</p><p class="hint">One action, each draft bound to its content hash. Recipients then see "Available in worklist". Release readiness is not clinical completeness, and release does not mean opened, acknowledged or accepted.</p></div>
       <button class="btn primary lg" data-a="release" ${ready.length ? "" : "disabled"}>Release ticked drafts</button></div>
   </section>`;
 }

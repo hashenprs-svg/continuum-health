@@ -526,3 +526,6 @@ html.present { --rail-width: 268px; --side-width: 360px; }
   .busy-bar { animation: none; }
   * { scroll-behavior: auto !important; }
 }
+
+/* The release bar only floats while there is something to release, so it never covers package content. */
+.release-bar.idle { position: static; }
