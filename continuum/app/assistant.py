@@ -75,7 +75,7 @@ KEYWORDS = [
     ("howto_receipt", [r"\breceipt"]),
     ("status_meaning", [r"\bmean", r"\bwhat does .* status", r"\bstatus(es)? mean"]),
     ("unaffected", [r"\bunchanged\b", r"\bunaffected\b", r"\bnot affected\b", r"\bremain(ed)?\b", r"\bwhy (did|was) .* not\b"]),
-    ("acknowledgements", [r"\backnowledg\w* (outstanding|pending|missing|overdue)", r"\boutstanding\b.*\backnowledg", r"\bnot (yet )?acknowledg", r"\bwho has not\b", r"\boverdue\b"]),
+    ("acknowledgements", [r"\backnowledg.*\b(outstanding|pending|missing|overdue)", r"\boutstanding\b.*\backnowledg", r"\bnot (yet )?acknowledg", r"\bwho has not\b", r"\boverdue\b"]),
     ("correction", [r"\bchang", r"\bcorrect", r"\baffected\b", r"\bblast\b", r"\bdisput"]),
     ("missing", [r"\bmissing\b", r"\bstill need", r"\bnot yet (provided|recorded)", r"\bgaps?\b", r"\bwhy .* request"]),
     ("tasks", [r"\btasks?\b", r"\bowner\b", r"\bfollow ?up\b", r"\bassigned\b"]),
@@ -267,8 +267,25 @@ def _unaffected(conn, case_id, user, focus):
     return facts, refs, lines
 
 
+def _task_title(t, hidden):
+    """Task titles can name a property (direct contact tasks). A property hidden from the viewer's
+    role is never named in the assistant's facts or model context."""
+    title = t["title"]
+    for prop in hidden:
+        if prop in title:
+            return "Direct contact task about an item not visible to your role"
+    return title
+
+
+def _hidden(conn, case_id, user):
+    visible, _ = views.viewer_visibility(conn, case_id, user)
+    from .domain import PROPERTY_CLASS
+    return set() if visible is None else set(PROPERTY_CLASS) - visible
+
+
 def _tasks(conn, case_id, user):
-    ts = [t for t in views.tasks_view(conn, case_id, user) if not t.get("completed_at")]
+    hidden = _hidden(conn, case_id, user)
+    ts = [dict(t, title=_task_title(t, hidden)) for t in views.tasks_view(conn, case_id, user) if not t.get("completed_at")]
     facts = [{"label": t["title"], "value": f"{t['status']}. Owner: {t.get('owner_user_id') or ROLE_LABEL.get(t.get('owner_role'), t.get('owner_role'))}. Assigned by {t['assigned_by']}"} for t in ts]
     refs = [{"type": "task", "id": t["id"], "label": t["title"], "tab": "work"} for t in ts]
     if not ts:
@@ -302,9 +319,10 @@ def _block_evidence(conn, case_id, user, rev_id):
 
 
 def _package_evidence(conn, case_id, user, rev_id):
+    row = conn.execute("SELECT p.case_id FROM package_revs r JOIN packages p ON p.id = r.package_id WHERE r.rev_id = ?", (rev_id,)).fetchone()
+    if row is None or row["case_id"] != case_id:
+        raise NotFound("package on this case")  # never explain another case's package under this case
     r = views.receipt(conn, rev_id, user)  # access_rev enforces delivery and visibility
-    if r.get("case_id") not in (None, case_id):
-        raise NotFound("package on this case")
     facts = []
     for b in r["blocks"]:
         name = b["property"] + (f" ({b['item']})" if b["item"] else "")

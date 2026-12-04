@@ -144,6 +144,8 @@ class Provider:
         """List model ids available to this key (GET /v1/models, newest first). Cached per process."""
         ck = self._cache_key()
         hit = _DISCOVERY.get(ck)
+        if hit and hit.get("transport") is not self.transport:
+            hit = None  # an id was reused by a different transport object (tests only)
         if hit and (hit["ok"] or time.monotonic() - hit["at"] < _FAILURE_TTL_S):
             if not hit["ok"]:
                 raise ProviderError(hit["error"])
@@ -165,13 +167,13 @@ class Provider:
                         break
                     after = data.get("last_id")
         except ProviderError as e:
-            _DISCOVERY[ck] = {"ok": False, "error": e.detail, "at": time.monotonic()}
+            _DISCOVERY[ck] = {"ok": False, "error": e.detail, "at": time.monotonic(), "transport": self.transport}
             raise
         except (httpx.HTTPError, ValueError) as e:
             msg = f"models list unreachable: {type(e).__name__}"
-            _DISCOVERY[ck] = {"ok": False, "error": msg, "at": time.monotonic()}
+            _DISCOVERY[ck] = {"ok": False, "error": msg, "at": time.monotonic(), "transport": self.transport}
             raise ProviderError(msg)
-        _DISCOVERY[ck] = {"ok": True, "ids": ids, "at": time.monotonic()}
+        _DISCOVERY[ck] = {"ok": True, "ids": ids, "at": time.monotonic(), "transport": self.transport}
         return ids
 
     def select_model(self):
