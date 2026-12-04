@@ -12,7 +12,7 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 GIVEN = {"OPUS_EXECUTION_DIRECTIVE.md", "EXECUTION_ADDENDUM_002.md"}  # supplied to us, not created here
 SKIP_DIRS = {".git", ".venv", "venv", "__pycache__", "data", "dist", ".pytest_cache"}
-WORDING_EXEMPT = {"DIRECTIVE_003.md"}  # founder's verbatim text: still scanned for em dash and double hyphens
+WORDING_EXEMPT = set()  # no verbatim external text is published
 EXT = (".md", ".html", ".js", ".css", ".json", ".py")
 EM = chr(0x2014)
 WORDING = re.compile(r"\b(instant(ly)?|real[ -]?time|delivered|received)\b", re.I)

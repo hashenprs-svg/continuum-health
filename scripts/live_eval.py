@@ -1,4 +1,4 @@
-"""Bounded live evaluation on synthetic fixtures only. Founder run on the Mac; see LIVE_AI_SETUP.md.
+"""Bounded live evaluation on synthetic fixtures only. Founder run on the Mac; see docs/LIVE_AI_SETUP.md.
 
 Usage (from the project root, with the key in the environment, never typed into a chat):
   CONTINUUM_ALLOW_LIVE_AI=1 python scripts/live_eval.py
@@ -35,7 +35,7 @@ FIXTURES = ["summary.txt", "adversarial/injection.txt", "adversarial/negation.tx
 ASSISTANT_INTENTS = ["missing", "state", "acknowledgements", "status_meaning"]
 SETUP = ["Live evaluation not run. Nothing was sent.",
          "It needs ANTHROPIC_API_KEY in the server environment and CONTINUUM_ALLOW_LIVE_AI=1.",
-         "Follow LIVE_AI_SETUP.md: store the key in the macOS Keychain with an interactive prompt, then run ./run.sh or export it for this shell only."]
+         "Follow docs/LIVE_AI_SETUP.md: store the key in the macOS Keychain with an interactive prompt, then run ./run.sh or export it for this shell only."]
 
 
 def _read(rel):

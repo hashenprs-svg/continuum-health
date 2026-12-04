@@ -1,0 +1,30 @@
+name: Research question
+description: A question to investigate, such as prior art, clinical workflow, standards or evidence
+labels: [research]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it matters for CONTINUUM
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources to start from
+      description: Prefer primary sources. Every claim we adopt needs a source.
+  - type: textarea
+    id: done
+    attributes:
+      label: What a good answer looks like
+  - type: input
+    id: owner
+    attributes:
+      label: Owner
+      placeholder: "GitHub handle"

@@ -1,0 +1,45 @@
+name: Bug report
+description: Something in CONTINUUM does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Synthetic data only. Never include real patient, clinician or hospital information, keys or tokens."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce with the synthetic demo
+      placeholder: "1. ./run.sh\n2. Sign in as the referring clinician\n3. ..."
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Engine (continuum/core), Application or API, Interface, CONTINUUM Intelligence, Guest instance, Demo scripts, Documentation]
+    validations:
+      required: true
+  - type: dropdown
+    id: safety
+    attributes:
+      label: Does this affect a safety invariant or status wording?
+      options: ["No", "Yes", "Not sure"]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: "v0.3.0 or a commit hash"
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      placeholder: "macOS 15, Python 3.12, Chrome"

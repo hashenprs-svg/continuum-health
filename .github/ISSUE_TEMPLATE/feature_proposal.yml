@@ -1,0 +1,36 @@
+name: Feature proposal
+description: Propose a capability or improvement
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: "CONTINUUM is a non-clinical prototype. Proposals must not add diagnosis, prescribing, dosing, triage, treatment advice, risk scoring or automated clinical acceptance."
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem for the user
+      description: Who is affected, and what does it cost them today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+    validations:
+      required: true
+  - type: textarea
+    id: safety
+    attributes:
+      label: Safety and accountability impact
+      description: Which invariants in docs/SECURITY_INVARIANTS.md does this touch? Who stays responsible?
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: How we would test or measure it
+  - type: input
+    id: owner
+    attributes:
+      label: Proposed owner
+      placeholder: "GitHub handle"
