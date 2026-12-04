@@ -1,14 +1,14 @@
 // CONTINUUM Intelligence panel. Consumes the release 3 HTTP contract. Shows only the mode label the server
 // reports. Never blocks the workflow: every request is cancellable and bounded by a 25 second timeout.
 // NON-CLINICAL PROTOTYPE. SYNTHETIC DATA ONLY.
-import { S, $, esc, ROLE_LABEL, PROP_LABEL } from "./util.js";
+import { S, $, esc, csrfHeaders } from "./util.js";
 
 const TIMEOUT_MS = 25000;
 const I = S.intel;
 const app = () => import("../app.js");
 
 async function getJson(path) {
-  const res = await fetch(path, { credentials: "same-origin" });
+  const res = await fetch(path, { credentials: "same-origin", headers: csrfHeaders("GET") });
   let data = null; try { data = await res.json(); } catch { data = null; }
   if (!res.ok) { const e = new Error((data && data.detail) || res.statusText); e.status = res.status; throw e; }
   return data;
@@ -136,15 +136,15 @@ async function ask(body) {
   const payload = JSON.stringify({ intent: body.intent, question: body.question, focus: body.focus || null });
   try {
     let done = false;
-    const res = await fetch(`/api/cases/${S.caseId}/intelligence/ask/stream`, { method: "POST", headers: { "content-type": "application/json" }, credentials: "same-origin", body: payload, signal: ctl.signal });
-    if (res.ok && (res.headers.get("content-type") || "").includes("text/event-stream") && res.body) {
-      await readStream(res, ctl); done = true;
-    } else if (!res.ok && res.status !== 404 && res.status !== 405) {
-      let d = null; try { d = await res.json(); } catch { /* ignore */ }
-      throw Object.assign(new Error((d && d.detail) || res.statusText), { status: res.status });
+    if (I.status && I.status.streaming === true) {
+      try {
+        const res = await fetch(`/api/cases/${S.caseId}/intelligence/ask/stream`, { method: "POST", headers: csrfHeaders("POST", { "content-type": "application/json" }), credentials: "same-origin", body: payload, signal: ctl.signal });
+        if (res.ok && (res.headers.get("content-type") || "").includes("text/event-stream") && res.body) { await readStream(res, ctl); done = !!(I.answer && I.answer.answer); }
+      } catch (e) { if (ctl.signal.aborted) throw e; }
+      if (!done) I.answer = null;
     }
     if (!done) {
-      const r2 = await fetch(`/api/cases/${S.caseId}/intelligence/ask`, { method: "POST", headers: { "content-type": "application/json" }, credentials: "same-origin", body: payload, signal: ctl.signal });
+      const r2 = await fetch(`/api/cases/${S.caseId}/intelligence/ask`, { method: "POST", headers: csrfHeaders("POST", { "content-type": "application/json" }), credentials: "same-origin", body: payload, signal: ctl.signal });
       let d = null; try { d = await r2.json(); } catch { /* ignore */ }
       if (r2.status === 404) { I.unavailable = true; return; }
       if (!r2.ok) throw Object.assign(new Error((d && d.detail) || r2.statusText), { status: r2.status });
@@ -153,7 +153,7 @@ async function ask(body) {
   } catch (e) {
     I.answer = null;
     if (ctl.signal.aborted) I.error = ctl.signal.reason === "timeout" ? "No answer within 25 seconds, so the request was stopped." : "Request cancelled.";
-    else I.error = e.status ? `The assistant could not answer (${e.status}): ${e.message}` : "The assistant could not be reached.";
+    else I.error = e.status === 429 ? "Too many requests, retrying shortly. Try again in a moment." : e.status ? `The assistant could not answer (${e.status}): ${e.message}` : "The assistant could not be reached.";
   } finally {
     clearTimeout(timer); I.busy = false; I.controller = null; paint();
   }

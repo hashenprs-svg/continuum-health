@@ -2,7 +2,7 @@
 
 export const S = {
   me: null, caseId: null, tab: "work", data: {}, rendered: {}, selCand: null, receipt: null, receiptRev: null,
-  changeId: null, audit: null, verify: null, roles: [], acts: new Set(), showHistory: false, drawer: false,
+  guest: null, backoffUntil: 0, changeId: null, audit: null, verify: null, roles: [], acts: new Set(), showHistory: false, drawer: false,
   intel: { status: null, unavailable: false, suggestions: [], busy: false, answer: null, error: null, question: "", controller: null },
 };
 
@@ -58,3 +58,13 @@ export const ICON = {
   trail: `<svg viewBox="0 0 20 20" aria-hidden="true" class="ic"><path d="M6 3v14" stroke="currentColor" stroke-width="1.4"/><circle cx="6" cy="5" r="1.6" fill="currentColor"/><circle cx="6" cy="10" r="1.6" fill="currentColor"/><circle cx="6" cy="15" r="1.6" fill="currentColor"/><path d="M9.5 5h6M9.5 10h6M9.5 15h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`,
   list: `<svg viewBox="0 0 20 20" aria-hidden="true" class="ic"><path d="M4 5.5h12M4 10h12M4 14.5h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`,
 };
+
+// CSRF: every non GET request carries the continuum_csrf cookie value, when the server set one.
+export function csrfHeaders(method, base = {}) {
+  const h = { ...base };
+  if (String(method || "GET").toUpperCase() !== "GET") {
+    const m = document.cookie.match(/(?:^|;\s*)continuum_csrf=([^;]*)/);
+    if (m) h["X-CSRF-Token"] = decodeURIComponent(m[1]);
+  }
+  return h;
+}

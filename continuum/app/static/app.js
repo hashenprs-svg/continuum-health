@@ -1,18 +1,90 @@
 // CONTINUUM Transfer interface. Plain ES modules, no build step, no network beyond this server.
 // Refreshes every 2 seconds by polling. NON-CLINICAL PROTOTYPE. SYNTHETIC DATA ONLY.
-import { S, $, $$, esc, ROLE_LABEL, PROP_LABEL, shortName, when, pill, ICON } from "./js/util.js";
+import { S, $, $$, esc, ROLE_LABEL, PROP_LABEL, shortName, when, pill, ICON, csrfHeaders } from "./js/util.js";
 import * as V from "./js/views.js";
 import { blastHtml, afterBlastRender } from "./js/blast.js";
 import { intelHtml, intelBoot, intelBind, intelRefreshSuggestions } from "./js/intel.js";
 
 export async function api(path, opts = {}) {
-  const res = await fetch(path, { method: opts.method || "GET", headers: { "content-type": "application/json" }, credentials: "same-origin",
+  const method = opts.method || "GET";
+  const res = await fetch(path, { method, headers: csrfHeaders(method, { "content-type": "application/json" }), credentials: "same-origin",
     body: opts.body ? JSON.stringify(opts.body) : undefined, signal: opts.signal });
   let data = null;
   try { data = await res.json(); } catch { data = null; }
-  if (!res.ok) { const err = new Error((data && (Array.isArray(data.detail) ? data.detail.join("; ") : data.detail)) || res.statusText); err.status = res.status; throw err; }
+  if (!res.ok) {
+    const err = new Error((data && (Array.isArray(data.detail) ? data.detail.join("; ") : data.detail)) || res.statusText);
+    err.status = res.status; err.code = data && data.error;
+    if (res.status === 429) rateLimited(res.headers.get("Retry-After"));
+    if (res.status === 401 && err.code === "guest_sandbox_required" && !opts.quiet) sandboxExpired();
+    throw err;
+  }
   return data;
 }
+function rateLimited(after) {
+  const secs = Math.max(1, Math.min(120, parseInt(after, 10) || 5));
+  S.backoffUntil = Date.now() + secs * 1000;
+  const n = $("#slow"); n.hidden = false;
+  clearTimeout(rateLimited.h); rateLimited.h = setTimeout(() => (n.hidden = true), secs * 1000);
+}
+let expiredShown = false;
+function sandboxExpired() {
+  if (expiredShown) return;
+  expiredShown = true; S.me = null;
+  if (S.guest) S.guest.has_sandbox = false;
+  renderGuestWelcome("Your sandbox expired. Start a new one.");
+}
+
+// ---------- guest sandbox: harmless when guest mode is off or the routes are missing ----------
+async function guestStatus() {
+  try { return await api("/api/guest/status", { quiet: true }); } catch { return null; }
+}
+const isGuest = () => !!(S.guest && S.guest.guest_mode);
+const noStaged = () => { try { return sessionStorage.getItem("continuum-no-staged") === "1"; } catch { return false; } };
+function renderGuestWelcome(message) {
+  document.body.classList.add("is-login");
+  const g = S.guest || {};
+  $("#root").innerHTML = `<main id="workspace" class="login guest" tabindex="-1">
+    <div class="login-intro">
+      <p class="wordmark">CONTINUUM <span>Transfer</span></p>
+      <h1>CONTINUUM Transfer guest sandbox</h1>
+      ${message ? `<p class="note n-warn guest-msg" role="alert">${esc(message)}</p>` : ""}
+      ${g.notice ? `<p class="lede">${esc(g.notice)}</p>` : ""}
+      <ul class="guest-lines"><li>Synthetic data only. Do not enter real patient information.</li><li>You will act in simulated clinical roles. Nothing here reaches a real service.</li></ul>
+    </div>
+    <section class="login-accounts guest-start" aria-label="Start a sandbox">
+      <button class="btn primary lg" id="g-start">Start a private sandbox</button>
+      ${noStaged() ? "" : `<button class="btn lg" id="g-staged">Start from the staged demo</button>`}
+      <p class="hint">Each sandbox is private to this browser and expires on its own.</p>
+    </section></main>`;
+  const start = async (staged) => {
+    try { await api("/api/guest/start", { method: "POST", body: { staged }, quiet: true }); }
+    catch (e) {
+      if (staged && (e.status === 422 || e.status === 404)) { try { sessionStorage.setItem("continuum-no-staged", "1"); } catch { /* ignore */ } try { await api("/api/guest/start", { method: "POST", body: { staged: false }, quiet: true }); } catch (e2) { return toast(e2.message, true); } }
+      else return toast(`${e.status || ""} ${e.message}`.trim(), true);
+    }
+    expiredShown = false;
+    S.guest = (await guestStatus()) || S.guest;
+    renderLogin();
+  };
+  $("#g-start").onclick = () => start(false);
+  const st = $("#g-staged"); if (st) st.onclick = () => start(true);
+}
+function guestChipHtml() {
+  if (!isGuest() || !S.guest.has_sandbox) return "";
+  const m = S.guest.minutes_left;
+  return `<span class="guest-chip">Guest sandbox, expires in ${m == null ? "?" : Math.max(0, Math.round(m))} min</span><button class="btn ghost sm" id="g-end">End sandbox</button>`;
+}
+async function endSandbox() {
+  try { await api("/api/guest/end", { method: "POST", quiet: true }); } catch (e) { if (e.status !== 401) return toast(e.message, true); }
+  S.me = null; if (S.guest) S.guest.has_sandbox = false;
+  renderGuestWelcome();
+}
+function paintGuestChip() {
+  const host = $("#guest"); if (!host) return;
+  const html = guestChipHtml();
+  if (host.dataset.html !== html) { host.innerHTML = html; host.dataset.html = html; const b = $("#g-end"); if (b) b.onclick = endSandbox; }
+}
+
 export function toast(msg, err = false) {
   const t = $("#toast"); t.textContent = msg; t.className = "toast" + (err ? " err" : ""); t.hidden = false;
   clearTimeout(toast.h); toast.h = setTimeout(() => (t.hidden = true), err ? 7000 : 4000);
@@ -50,11 +122,14 @@ function applyPresent(on) {
 // ---------- session ----------
 async function boot() {
   try { applyPresent(localStorage.getItem("continuum-present") === "1"); } catch { /* ignore */ }
-  try { S.me = await api("/api/me"); } catch { S.me = null; }
+  S.guest = await guestStatus();
+  if (isGuest() && !S.guest.has_sandbox) return renderGuestWelcome();
+  try { S.me = await api("/api/me", { quiet: true }); } catch (e) { S.me = null; if (e.code === "guest_sandbox_required") return renderGuestWelcome(); }
   if (!S.me) return renderLogin();
   const cases = await api("/api/cases");
   S.caseId = cases.length ? cases[0].id : null;
   renderShell();
+  paintGuestChip();
   intelBoot();
   await refresh(true);
   setInterval(() => refresh(false), 2000);
@@ -70,7 +145,7 @@ async function renderLogin() {
       <p class="lede">A synthetic prototype for rural patient transfer handover. Choose a demo participant to see the case through their eyes. Each account sees only what its role permits.</p>
     </div>
     <section class="login-accounts" aria-labelledby="acct-h">
-      <h2 id="acct-h">Sign in with a demo account</h2>
+      <h2 id="acct-h">${isGuest() ? "Simulated roles" : "Sign in with a demo account"}</h2>
       <p class="muted small">${esc(accts.label)}</p>
       <ul class="acct-list">${accts.accounts.map((a) => `<li><button class="acct" data-uid="${esc(a.id)}">
         <span class="acct-name">${esc(shortName(a.name))}</span>
@@ -87,13 +162,14 @@ function renderShell() {
       <button class="btn demo-btn" id="dack" title="Performs the real open and acknowledge operations as each recipient">Demo: recipients open and acknowledge</button>
       <button class="btn demo-btn" id="dack2" title="As above, but the retrieval team does not acknowledge">Demo: acknowledge, skip retrieval</button>
       <button class="btn demo-btn" id="adv" title="Advances the simulated clock">Demo: advance clock 20 min</button>
-      <button class="btn demo-btn ghost" id="reset">Demo: reset data</button>
+      <button class="btn demo-btn ghost" id="reset">${isGuest() ? "Reset my sandbox" : "Demo: reset data"}</button>
     </section>` : "";
   $("#root").innerHTML = `<div class="shell">
     <header class="topbar">
       <div class="brand"><span class="wordmark">CONTINUUM</span><span class="brand-sub">Transfer</span></div>
       <div class="topmeta" id="topmeta"></div>
       <div class="topactions">
+        <span id="guest" class="guest-slot"></span>
         <span id="intel-mode" class="intel-chip" aria-live="polite"></span>
         <button class="btn ghost sm" id="present" aria-pressed="false" title="Larger type and less chrome for screen sharing. Changes nothing in the case.">Presentation view</button>
         <button class="btn ghost sm drawer-toggle" id="drawer" aria-expanded="false" aria-controls="side">Attention and Intelligence</button>
@@ -119,7 +195,7 @@ function renderShell() {
     $("#dack").onclick = () => dack([]);
     $("#dack2").onclick = () => dack(["retrieval"]);
     $("#adv").onclick = () => act(() => api("/api/demo/clock/advance", { method: "POST", body: { minutes: 20 } }), (r) => `Simulated clock now ${when(r.now)} (demo control)`);
-    $("#reset").onclick = async () => { if (confirm("Reset the synthetic demo data?")) { await api("/api/demo/reset", { method: "POST" }); location.reload(); } };
+    $("#reset").onclick = async () => { if (confirm(isGuest() ? "Reset your sandbox to its starting state?" : "Reset the synthetic demo data?")) { await api("/api/demo/reset", { method: "POST" }); location.reload(); } };
   }
 }
 function setDrawer(open) {
@@ -131,6 +207,7 @@ function setDrawer(open) {
 // ---------- polling ----------
 export async function refresh(force) {
   if (!S.me) return;
+  if (!force && Date.now() < S.backoffUntil) return;
   if (!S.caseId) { $("#view").innerHTML = `<section class="empty"><h2>No case is shared with this account</h2><p class="muted">Sign in as one of the four participants on the demo case to continue.</p></section>`; return; }
   try {
     const c = S.caseId;
@@ -140,6 +217,7 @@ export async function refresh(force) {
     if (acts.has("view_blocks")) jobs.blocks = api(`/api/cases/${c}/blocks`);
     if (acts.has("view_sources")) jobs.sources = api(`/api/cases/${c}/sources`);
     if (acts.has("view_graph")) jobs.changes = api(`/api/cases/${c}/changes`);
+    if (isGuest()) jobs.guest = guestStatus();
     const keys = Object.keys(jobs), vals = await Promise.all(Object.values(jobs));
     const d = {}; keys.forEach((k, i) => (d[k] = vals[i]));
     if (acts.has("view_graph")) {
@@ -148,12 +226,15 @@ export async function refresh(force) {
       d.graph = g; d.blast = b;
     }
     $("#offline").hidden = true;
+    if (d.guest) { S.guest = d.guest; paintGuestChip(); }
     const firstLoad = !S.data.case;
     S.data = d; S.roles = roles; S.acts = acts;
     render(force);
     if (firstLoad || force) intelRefreshSuggestions();
   } catch (e) {
+    if (e.code === "guest_sandbox_required" || !S.me) return;
     if (e.status === 401) return location.reload();
+    if (e.status === 429) return;
     $("#offline").hidden = false;
   }
 }

@@ -312,3 +312,107 @@ def test_capture_screenshot_set(browser, server):
     page.screenshot(path=os.path.join(SHOTS, "presentation_1080p_packages.png"))
     page.click("#present")
     ctx.close()
+
+
+def test_intelligence_streaming_when_flag_is_true(browser, server):
+    status = {"extraction_mode": "Recorded extraction", "assistant_mode": "Offline workflow assistance", "live_enabled": False, "model": None,
+              "model_source": None, "streaming": True, "budget": {"cap_usd": 2.0, "spent_usd": 0.0, "requests": 0, "request_cap": 60, "pricing_verified": True}, "last_error": None}
+    sse = ('event: meta\ndata: {"mode": "Offline workflow assistance", "facts": [], "references": []}\n\n'
+           'event: delta\ndata: {"text": "Two packages read medication given."}\n\n'
+           'event: done\ndata: {"usage": null, "limitation": null, "fallback_reason": null}\n\n')
+    calls = []
+    errors = []
+    ctx = browser.new_context(viewport={"width": 1440, "height": 900})
+    page = ctx.new_page()
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.route("**/api/intelligence/status", lambda r: r.fulfill(json=status))
+    page.route("**/intelligence/suggestions", lambda r: r.fulfill(json=[{"intent": "unaffected", "label": "Why did one package not change?"}]))
+    page.route("**/intelligence/ask/stream", lambda r: (calls.append("stream"), r.fulfill(status=200, headers={"content-type": "text/event-stream"}, body=sse))[1])
+    page.route("**/intelligence/ask", lambda r: (calls.append("plain"), r.fulfill(json={}))[1])
+    ctx.request.post(server + "/api/login", data={"user_id": "u_referrer"})
+    page.goto(server)
+    page.click(".sugg-btn")
+    page.wait_for_selector('.intel-answer:has-text("Two packages read medication given.")')
+    assert calls == ["stream"]
+    assert errors == [], errors
+    ctx.close()
+
+
+def test_guest_welcome_start_and_end(browser, server):
+    """Guest sandbox flow against route interception; the real backend may not have guest routes on this branch."""
+    st = {"has": False, "starts": []}
+    errors = []
+    ctx = browser.new_context(viewport={"width": 1440, "height": 900})
+    page = ctx.new_page()
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.route("**/api/guest/status", lambda r: r.fulfill(json={"guest_mode": True, "has_sandbox": st["has"], "notice": "Sandbox notice from the server.", "minutes_left": 30}))
+
+    def start(route):
+        staged = json.loads(route.request.post_data or "{}").get("staged")
+        st["starts"].append(staged)
+        if staged:
+            return route.fulfill(status=422, json={"error": "invalid", "detail": "staged not available"})
+        st["has"] = True
+        route.fulfill(json={"ok": True})
+
+    def end(route):
+        st["has"] = False
+        route.fulfill(json={"ok": True})
+    page.route("**/api/guest/start", start)
+    page.route("**/api/guest/end", end)
+    page.goto(server)
+    page.wait_for_selector('h1:has-text("CONTINUUM Transfer guest sandbox")')
+    body = page.locator("body").inner_text()
+    assert "Synthetic data only. Do not enter real patient information." in body
+    assert "You will act in simulated clinical roles. Nothing here reaches a real service." in body
+    assert "Sandbox notice from the server." in body and BANNER in body
+    _shot(page, "desktop_guest_welcome")
+    page.click("#g-staged")
+    page.wait_for_selector('h2:has-text("Simulated roles")')
+    assert st["starts"] == [True, False]
+    page.click('.acct[data-uid="u_referrer"]')
+    page.wait_for_selector('.guest-chip:has-text("Guest sandbox, expires in 30 min")')
+    assert page.locator("#reset").inner_text() == "Reset my sandbox"
+    page.click("#g-end")
+    page.wait_for_selector('h1:has-text("CONTINUUM Transfer guest sandbox")')
+    assert page.locator("#g-staged").count() == 0
+    assert errors == [], errors
+    ctx.close()
+
+
+def test_guest_expiry_rate_limit_and_csrf(browser, server):
+    flags = {"expire": False, "limit": False, "csrf": None}
+    errors = []
+    ctx = browser.new_context(viewport={"width": 1440, "height": 900})
+    ctx.add_cookies([{"name": "continuum_csrf", "value": "token123", "url": server}])
+    page = ctx.new_page()
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.route("**/api/guest/status", lambda r: r.fulfill(json={"guest_mode": True, "has_sandbox": True, "notice": "Notice.", "minutes_left": 12}))
+
+    def tasks(route):
+        if flags["expire"]:
+            return route.fulfill(status=401, json={"error": "guest_sandbox_required", "detail": "Sandbox required"})
+        if flags["limit"]:
+            flags["limit"] = False
+            return route.fulfill(status=429, headers={"Retry-After": "3"}, json={"error": "rate_limited", "detail": "Too many requests"})
+        route.continue_()
+
+    def advance(route):
+        flags["csrf"] = route.request.headers.get("x-csrf-token")
+        route.fulfill(json={"now": "2026-12-05T09:40:00Z"})
+    page.route("**/api/cases/*/tasks", tasks)
+    page.route("**/api/demo/clock/advance", advance)
+    ctx.request.post(server + "/api/login", data={"user_id": "u_referrer"})
+    page.goto(server)
+    page.wait_for_selector('.guest-chip:has-text("expires in 12 min")')
+    page.click("#adv")
+    page.wait_for_function("() => true")
+    page.wait_for_timeout(300)
+    assert flags["csrf"] == "token123"
+    flags["limit"] = True
+    page.wait_for_selector('#slow:not([hidden])')
+    assert "Too many requests, retrying shortly" in page.locator("#slow").inner_text()
+    flags["expire"] = True
+    page.wait_for_selector('text=Your sandbox expired. Start a new one.', timeout=8000)
+    assert errors == [], errors
+    ctx.close()

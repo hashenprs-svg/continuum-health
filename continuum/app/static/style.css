@@ -29,6 +29,14 @@ button { font: inherit; color: inherit; }
   background: var(--color-gold); color: var(--color-midnight); font-weight: 700; font-size: var(--text-xs); letter-spacing: 0.14em; }
 .offline { position: sticky; top: 28px; z-index: 39; background: var(--color-bad); color: #1C0906; text-align: center; padding: 6px; font-weight: 600; font-size: var(--text-sm); }
 
+.slow { position: sticky; top: 28px; z-index: 39; background: var(--color-navy-3); color: var(--color-ivory); text-align: center; padding: 6px; font-size: var(--text-sm); border-bottom: 1px solid var(--color-line-strong); }
+.guest-slot { display: inline-flex; align-items: center; gap: var(--space-1); }
+.guest-chip { font-size: var(--text-xs); color: var(--color-gold); padding: 4px 10px; border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1px rgba(217, 184, 117, 0.45); white-space: nowrap; }
+.guest-lines { margin-top: var(--space-5); display: grid; gap: var(--space-2); font-size: var(--text-read); }
+.guest-lines li { padding-left: var(--space-4); border-left: 2px solid var(--color-gold); }
+.guest-msg { max-width: 46ch; }
+.guest-start { display: flex; flex-direction: column; gap: var(--space-3); align-items: stretch; max-width: 360px; }
+
 /* ---------- buttons ---------- */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--control-height); padding: 0 var(--space-4);
   border-radius: var(--radius-control); border: 1px solid var(--color-line-strong); background: var(--color-navy); color: var(--color-ivory);
@@ -437,7 +445,7 @@ dialog h2 { font-family: var(--font-serif); font-size: var(--text-xl); }
 html.present { font-size: 18px; }
 html.present .rail-foot, html.present .kbd-hint, html.present .side .hint, html.present .demo .rail-note, html.present .refresh-note { display: none; }
 html.present .bx-caption { font-size: 26px; }
-html.present { --rail-width: 250px; --side-width: 360px; }
+html.present { --rail-width: 268px; --side-width: 360px; }
 
 /* ---------- responsive ---------- */
 @media (max-width: 1280px) {
