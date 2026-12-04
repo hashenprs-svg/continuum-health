@@ -68,3 +68,7 @@ export function csrfHeaders(method, base = {}) {
   }
   return h;
 }
+
+// Task text from the server can carry raw keys (a property such as medication_given, a user id such as u_referrer).
+// Show them as readable words. Display only: nothing is sent back.
+export const taskText = (s) => String(s || "").replace(/\b([a-z]+(?:_[a-z]+)+)\b/g, (m) => m.startsWith("u_") ? "the " + m.slice(2).replace(/_/g, " ").replace(/^coord$/, "coordinator") : m.replace(/_/g, " "));

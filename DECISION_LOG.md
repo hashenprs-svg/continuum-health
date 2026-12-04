@@ -38,3 +38,12 @@ One line per reversible engineering choice. Format: stage, decision, reason.
 - Finding: the audit route let the coordinator read the names of medications (the `item` of restricted properties) in event details. Values were not exposed. Fix: `views.audit_view` withholds the detail of any event about a property the viewer cannot see, evaluated at read time. The event keeps its id, time, actor, action and hash. Test: `test_audit_detail_withheld_for_properties_the_viewer_cannot_see`.
 - Finding: demo clock and demo fault routes accepted any signed in user, including one outside every case. Fix: they now require a case participant. Test: `test_demo_controls_refuse_users_outside_every_case`.
 - Known and accepted: any case participant can advance the simulated clock in demo mode. This is a demo control, not a product feature.
+
+## Release 3 (5 December 2026)
+
+- Two parallel workstreams on separate branches with file ownership (RELEASE_3_PLAN.md), merged into `release-3`. Baselines kept as tags `baseline-s6` and `qualified-q2`.
+- Live Claude: model discovered from the account's model list, never assumed; structured output through `output_config.format` with a plain JSON fallback on HTTP 400; aggregate spend clamped to 2.00 USD and enforced from the usage table before every request.
+- Assistant: deterministic facts from permission filtered views first; the model, when live, only rewords those facts and has no tools; free text is mapped to a fixed intent and is never sent to the model; boundary refusals happen before any model call (keyword screen, a limited safeguard).
+- Guest access: a separate process on port 8001 with one database file per visitor; live Claude is impossible for guests in this release (the bounded guest ledger was cut for time).
+- Integration review fixes: task titles never name a property hidden from the viewer; the idle release bar no longer floats over package content; task text shows readable words in place of raw keys (display only).
+- Origin check: a non GET request with an Origin header for a different site is refused in both modes.

@@ -1,5 +1,17 @@
 # Handoff
 
+NON-CLINICAL PROTOTYPE. SYNTHETIC DATA ONLY.
+
+## Release 3: start here
+
+1. Read PROJECT_STATE.md (top section), then RELEASE_3_PLAN.md for contracts, R3_INTELLIGENCE_NOTES.md and R3_EXPERIENCE_NOTES.md for detail.
+2. Run: `./run.sh` (primary, port 8000). Guests: `./run_guest.sh` (port 8001) and GUEST_ACCESS.md. Live Claude: LIVE_AI_SETUP.md.
+3. Verify: `.venv/bin/python -m pytest -q tests`, `.venv/bin/python scripts/demo_walkthrough.py`, `.venv/bin/python scripts/demo_stage.py`.
+4. First things still to do on the Mac: live model check and bounded live evaluation, tunnel test, spoken rehearsal.
+
+## Earlier handoff (qualified release)
+
+
 State at the end of S6. Resume from PROJECT_STATE.md.
 
 ## What works (each backed by a test or a recorded run)

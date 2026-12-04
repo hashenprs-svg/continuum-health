@@ -49,3 +49,12 @@ Archive `dist/continuum-source.zip` (from `git archive`) was extracted to an emp
 - `git bundle verify dist/continuum.bundle`: okay.
 
 Not verified here: the macOS run itself (no Mac in the build workspace). run.sh was syntax checked and its interpreter search was exercised on Linux only.
+
+## Release 3 results (integrator run, Linux cloud workspace, 5 December 2026)
+
+- `python -m pytest -q tests`: 144 passed, 0 failed, 1 skipped.
+- New files: tests/test_intelligence.py (31), tests/test_guest.py (15), tests/test_browser.py (8 run, 1 skipped), plus 1 added to tests/test_api.py.
+- Live Claude: mocked transport only. No real request was made. Not claimed as working.
+- Guest mode: in process tests plus one real server start on 127.0.0.1 in guest mode driven by a browser (welcome, staged start, sign in). No tunnel was run.
+- Browser run of the merged build: primary and guest modes, no page errors; the only console message is the expected 401 from the signed out check.
+- Scripted seven beat run: 4.59 s at machine speed (screenshots/rehearsal.json). Not a spoken rehearsal.

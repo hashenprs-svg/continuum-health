@@ -1,6 +1,6 @@
 // Workspace views. Every label is derived from recorded state returned by the server.
 // NON-CLINICAL PROTOTYPE. SYNTHETIC DATA ONLY.
-import { S, esc, ROLE_LABEL, ROLE_ORDER, PROP_LABEL, shortName, hhmm, when, hash, pill, stateKind, stateText, deliveryPill, CHECK_LABEL, EXC_LABEL, ICON, cap } from "./util.js";
+import { S, esc, ROLE_LABEL, ROLE_ORDER, PROP_LABEL, shortName, hhmm, when, hash, pill, stateKind, stateText, deliveryPill, CHECK_LABEL, EXC_LABEL, ICON, cap, taskText } from "./util.js";
 
 const isRef = () => S.roles.includes("referrer");
 export function who(uid) {
@@ -106,7 +106,7 @@ export function attentionHtml() {
     }
   }
   for (const o of (S.roles.includes("coordinator") || isRef()) ? d.worklist.overdue : []) add("bad", `${ROLE_LABEL[o.recipient_role] || o.recipient_role} acknowledgement overdue`, isRef() ? "packages" : "work", "#v-overdue", `Due ${hhmm(o.due_at)}. ${who(o.user_id)}`);
-  for (const t of myOpenTasks()) add("idle", t.title, isRef() ? "packages" : "work", "#v-tasks", t.status);
+  for (const t of myOpenTasks()) add("idle", taskText(t.title), isRef() ? "packages" : "work", "#v-tasks", taskText(t.status));
   return `<section class="side-sec" aria-labelledby="attn-h"><h2 id="attn-h" class="side-h">Needs your attention</h2>
     ${items.length ? `<ul class="attn">${items.map((x) => `<li><button class="attn-item k-${x.kind}" data-a="goto" data-tab="${x.tab}" ${x.focus ? `data-focus="${esc(x.focus)}"` : ""}>
       <span class="attn-mark" aria-hidden="true"></span><span><span class="attn-text">${esc(x.text)}</span>${x.sub ? `<span class="attn-sub">${esc(x.sub)}</span>` : ""}</span></button></li>`).join("")}</ul>`
@@ -275,7 +275,7 @@ export function tasksHtml() {
     <p class="hint">A task nobody has accepted stays with the person or rule that assigned it. CONTINUUM never assigns clinical responsibility.</p>
     ${t.length ? `<ul class="tasks">${t.map((x) => {
       const mine = x.owner_user_id === me || (!x.owner_user_id && S.roles.includes(x.owner_role));
-      return `<li class="task"><div class="task-top"><span class="task-title">${esc(x.title)}</span>${pill(x.status, x.accepted_at ? "idle" : x.declined_at ? "warn" : "gold")}</div>
+      return `<li class="task"><div class="task-top"><span class="task-title">${esc(taskText(x.title))}</span>${pill(taskText(x.status), x.accepted_at ? "idle" : x.declined_at ? "warn" : "gold")}</div>
       <p class="sub">For ${esc(x.owner_user_id ? who(x.owner_user_id) : ROLE_LABEL[x.owner_role] || x.owner_role)}. Assigned by ${esc(who(x.assigned_by))} at ${esc(hhmm(x.assigned_at))}.</p>
       ${mine ? `<div class="btn-row">${!x.accepted_at && !x.declined_at ? `<button class="btn sm" data-a="task" data-op="accept" data-id="${x.id}">Accept task</button><button class="btn sm ghost" data-a="task" data-op="decline" data-id="${x.id}">Decline</button>` : ""}
         ${x.accepted_at ? `<button class="btn sm" data-a="task" data-op="complete" data-id="${x.id}">Mark task completed</button>` : ""}</div>` : ""}</li>`;

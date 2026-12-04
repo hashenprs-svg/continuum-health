@@ -1,36 +1,36 @@
 {
- "generated_at": "2026-12-04T16:33:20Z",
+ "generated_at": "2026-12-04T16:50:14Z",
  "release": "3",
- "tested_source_commit": "39ea8dc604c48ba3cb3f7fd47ff28d20024fbb0e",
- "tree_dirty": false,
- "commit": "39ea8dc604c48ba3cb3f7fd47ff28d20024fbb0e",
+ "tested_source_commit": "ae6ec009608880b578f314f11808f35c45c3ec4f",
+ "tree_dirty": true,
+ "commit": "ae6ec009608880b578f314f11808f35c45c3ec4f",
  "commit_note": "tested_source_commit is HEAD when this file was generated; every figure below was measured on that source. This file is committed afterwards, so a later commit containing only regenerated evidence (evidence.json and EVALUATION.md) is expected. tree_dirty true would mean uncommitted source changes were present at generation. This corrects the earlier provenance note, which named the commit field without stating the tree state.",
  "data": "Synthetic data only. No figure here comes from a hospital.",
  "measured": {
   "tests": {
-   "passed": 120,
-   "failed": 0,
+   "passed": 143,
+   "failed": 1,
    "errors": 0,
-   "summary": "120 passed in 33.81s",
+   "summary": "1 failed, 143 passed, 1 skipped in 67.37s (0:01:07)",
    "source": "python -m continuum.eval (this invocation): python -m pytest -q tests"
   },
   "oracle": {
    "sequences": 200,
-   "mutations": 2077,
+   "mutations": 2078,
    "mismatches": 0,
    "post_check_failures": 0,
-   "skipped": 723,
+   "skipped": 722,
    "by_kind": {
     "add_candidate": 418,
     "policy": 215,
-    "clock": 197,
+    "clock": 199,
     "template": 230,
-    "manual": 175,
-    "release": 403,
-    "expire": 177,
+    "manual": 174,
+    "release": 405,
+    "expire": 176,
     "supersede": 58,
     "review": 79,
-    "dispute": 71,
+    "dispute": 70,
     "reject": 54
    },
    "source": "python -m continuum.eval (this invocation): continuum.testing.oracle.run(sequences=200, steps=14)"
@@ -75,7 +75,7 @@
   },
   "staged_demo": {
    "staged": {
-    "case_id": "case_77f1e2068407",
+    "case_id": "case_484510bb280e",
     "extractor": "Recorded extraction",
     "candidates": 24,
     "bulk_accepted": 3,
@@ -140,17 +140,17 @@
     "compile": {
      "runs": 200,
      "median_ms": 0.44,
-     "worst_ms": 2.07
+     "worst_ms": 0.49
     },
     "affected": {
      "runs": 200,
-     "median_ms": 1.15,
-     "worst_ms": 1.85
+     "median_ms": 1.18,
+     "worst_ms": 1.45
     },
     "correction_end_to_end": {
      "runs": 200,
-     "median_ms": 3.45,
-     "worst_ms": 6.88
+     "median_ms": 3.77,
+     "worst_ms": 6.98
     }
    },
    "source": "python -m continuum.eval (this invocation): continuum.eval.latency(n=200)"
@@ -245,7 +245,7 @@
   "tests": {
    "passed": 43,
    "failed": 0,
-   "summary": "43 passed in 10.77s"
+   "summary": "43 passed in 11.25s"
   },
   "covered": [
    "Model discovery and selection, configured model missing from the list",

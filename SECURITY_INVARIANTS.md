@@ -27,3 +27,12 @@ Short restatement. Full wording: directive section 4 (I1 to I18) and EXECUTION_A
 - I11 addition (Q1 item G). A task may reference only a package revision of its own case, otherwise NotFound (404). Test: test_task_cannot_reference_package_from_another_case.
 - Administrative path isolation (Q1 item B): tests test_correction_never_changes_property_or_item, test_correction_body_cannot_redirect_property_over_http, test_auto_release_waits_when_clinical_correction_pending_on_same_package, test_auto_release_waits_when_clinical_dispute_pending, test_auto_release_never_fires_with_conflicting_clinical_input, test_user_without_permission_cannot_correct_allowlisted_field.
 - I24. Status wording follows recorded timestamps only; "Available in worklist" is the only claim at release; updates are described as refreshing every 2 seconds. Enforced in `views.delivery_status` and `views._graph_label`; checked by `scripts/check_text.py` for forbidden wording.
+
+## Release 3 additions
+
+- I26. The model never changes state. Extraction output becomes `candidate` rows only after schema validation and the support check. The assistant routes write nothing except a usage row and an audit event with identifiers.
+- I27. Authorisation happens before any model context is built. The context is the same permission filtered data the caller's screens use. Hidden fields, other cases and other visitors never enter it. Tests: tests/test_intelligence.py.
+- I28. Mode labels show the mode actually used. A recorded or deterministic result is never labelled live.
+- I29. Spending cannot exceed the cap: checked before each request against the persisted usage table, across restarts.
+- I30. Guest visitors are isolated by database file. The guest process never opens the judging database and refuses to start if the paths overlap. Guest mode has CSRF, origin checks, rate limits, a bounded lifetime and no administrative route. Tests: tests/test_guest.py.
+- I31. API keys exist only in the server environment or the macOS Keychain, never in source, Git, the browser, logs or archives.
