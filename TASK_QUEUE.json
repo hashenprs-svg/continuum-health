@@ -1,0 +1,9 @@
+{"stages": [
+ {"id": "S0", "title": "Scaffold, requirements, harness stubs, run.sh", "status": "done"},
+ {"id": "S1", "title": "Core library and core tests including oracle", "status": "todo"},
+ {"id": "S2", "title": "FastAPI routes, sessions, authorisation, seed, demo walkthrough", "status": "todo"},
+ {"id": "S3", "title": "Interface for four roles, blast radius, receipt, audit", "status": "todo"},
+ {"id": "S4", "title": "Extractors and adversarial fixture", "status": "todo"},
+ {"id": "S5", "title": "Evaluation, runbook, business evidence, credential example", "status": "todo"},
+ {"id": "S6", "title": "Full test run, fixes, final state and handoff", "status": "todo"}
+]}
