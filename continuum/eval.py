@@ -113,13 +113,73 @@ def commit():
     return p.stdout.strip() or "unknown"
 
 
+def tree_dirty():
+    """True if tracked files differ from HEAD at generation time (evidence.json and EVALUATION.md excluded)."""
+    p = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=ROOT, capture_output=True, text=True)
+    lines = [l for l in p.stdout.splitlines() if l[3:] not in ("evidence.json", "EVALUATION.md")]
+    return bool(lines) if p.returncode == 0 else None
+
+
+RELEASE = "3"
+LIVE_RESULT = os.path.join(ROOT, "data", "live_eval_result.json")
+
+
+def previous_releases():
+    """Keep earlier benchmark results instead of replacing them (directive section 26)."""
+    path = os.path.join(ROOT, "evidence.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            old = json.load(f)
+    except (OSError, ValueError):
+        return []
+    prev = list(old.get("previous_releases", []))
+    if old.get("release") == RELEASE:
+        return prev
+    m = old.get("measured", {})
+    prev.append({"release": old.get("release", "2 (qualified-q2)"), "generated_at": old.get("generated_at"),
+                 "commit": old.get("tested_source_commit") or old.get("commit"),
+                 "tests": {k: m.get("tests", {}).get(k) for k in ("passed", "failed", "errors", "summary")},
+                 "oracle": {k: m.get("oracle", {}).get(k) for k in ("sequences", "mutations", "mismatches")},
+                 "benchmark": m.get("benchmark"),
+                 "note": "Copied unchanged from the evidence.json of the earlier release when release 3 evidence was generated."})
+    return prev
+
+
+def live_ai_evaluation():
+    try:
+        with open(LIVE_RESULT, encoding="utf-8") as f:
+            res = json.load(f)
+        return dict(res, source="data/live_eval_result.json written by scripts/live_eval.py (founder run with a real key)")
+    except (OSError, ValueError):
+        return {"status": "not run", "detail": "No live evaluation result is present. Live integration is not claimed; see mock_tested.",
+                "how_to_run": "LIVE_AI_SETUP.md"}
+
+
+def intelligence_tests():
+    p = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests/test_intelligence.py", "tests/test_extraction.py"],
+                       cwd=ROOT, capture_output=True, text=True)
+    tail = (p.stdout.strip().splitlines() or [""])[-1]
+    passed = int(m.group(1)) if (m := re.search(r"(\d+) passed", tail)) else 0
+    failed = int(m.group(1)) if (m := re.search(r"(\d+) failed", tail)) else 0
+    return {"passed": passed, "failed": failed, "summary": tail}
+
+
 def evidence(tests, ost, lat, counts, lines, stage_res, adv, mod, machine):
     from datetime import datetime, timezone
     run = "python -m continuum.eval (this invocation)"
+    head = commit()
+    prev = previous_releases()
+    itests = intelligence_tests() if tests.get("passed") is not None else {"passed": None, "failed": None, "summary": "pending"}
     ev = {
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "commit": commit(),
-        "commit_note": "HEAD at generation time. This file is committed afterwards, so the commit that contains it is a later one.",
+        "release": RELEASE,
+        "tested_source_commit": head,
+        "tree_dirty": tree_dirty(),
+        "commit": head,
+        "commit_note": ("tested_source_commit is HEAD when this file was generated; every figure below was measured on that source. "
+                        "This file is committed afterwards, so a later commit containing only regenerated evidence (evidence.json and "
+                        "EVALUATION.md) is expected. tree_dirty true would mean uncommitted source changes were present at generation. "
+                        "This corrects the earlier provenance note, which named the commit field without stating the tree state."),
         "data": "Synthetic data only. No figure here comes from a hospital.",
         "measured": {
             "tests": {"passed": tests["passed"], "failed": tests["failed"], "errors": tests["errors"], "summary": tests["summary"],
@@ -144,6 +204,25 @@ def evidence(tests, ost, lat, counts, lines, stage_res, adv, mod, machine):
                                   "source": run + ": scripts/demo_walkthrough.py"},
             "adversarial_fixtures": {"results": adv, "source": run + ": continuum.eval.adversarial()"},
         },
+        "live_ai_evaluation": live_ai_evaluation(),
+        "mock_tested": {
+            "statement": "Exercised with mocked HTTP transports only. These tests show the code paths behave as specified; they are not evidence of live model quality.",
+            "tests": itests,
+            "covered": ["Model discovery and selection, configured model missing from the list", "Structured output request and server side validation",
+                        "HTTP 400 fallback to a plain JSON instruction, recorded per request", "Malformed response rejected whole, nothing stored",
+                        "Unsupported and ambiguous quotes flagged and not acceptable", "Timeout and server error with one retry, no retry on other 4xx",
+                        "Budget cap across restart and demo reset, request cap, input cap", "Prompt injection in source text and in an assistant question",
+                        "Assistant permission isolation per role, cross case leakage, read only behaviour, attempted mutation",
+                        "Clinical advice boundary and real patient data refusal before any model call", "Offline fallback and mode labels in every state",
+                        "Streaming route (server sent events) and the bounded live evaluation script"],
+            "source": run + ": python -m pytest -q tests/test_intelligence.py tests/test_extraction.py",
+        },
+        "unvalidated_assumptions": ["Pricing in data/pricing.json is as recorded from the official page on 5 December 2026; not rechecked at run time",
+                                    "The founder's approximately 50 USD credit balance has not been verified by CONTINUUM",
+                                    "The structured output parameter output_config.format is accepted by the account's chosen model; the 400 fallback covers the case where it is not",
+                                    "Keyword screening catches the clinical and real data requests it was written for; it is a limited safeguard",
+                                    "Acknowledgement due times and templates are invented for the synthetic demo"],
+        "previous_releases": prev,
         "modelled": {
             "is_measurement": False,
             "statement": "A model built on the challenge owner's description of the problem. Not a measurement. No durations. Mandatory clinical calls, "
@@ -163,14 +242,21 @@ def evidence(tests, ost, lat, counts, lines, stage_res, adv, mod, machine):
                         "Overdue acknowledgement follow up task", "Evidence receipts and hash chained audit", "Read time revocation (I20)",
                         "Four role interface with blast radius view, polling every 2 seconds", "Credential and protocol examples on the same core",
                         "Live extractor gated behind ANTHROPIC_API_KEY and CONTINUUM_ALLOW_LIVE_AI=1, tested with mocked HTTP",
-                        "Demo staging script and demo acknowledge control recorded as the real recipients"],
+                        "Demo staging script and demo acknowledge control recorded as the real recipients",
+                        "Release 3: shared Anthropic provider with model discovery, pricing file, budget and request caps persisted in the usage ledger",
+                        "Release 3: structured live extraction with server side span computation, uncertainty notes and HTTP 400 fallback",
+                        "Release 3: CONTINUUM Intelligence assistant with permission filtered facts, deterministic answers, boundary screen, optional live explanation and streaming",
+                        "Release 3: intelligence status and mode labels, bounded live evaluation script, Keychain based key setup"],
         "deferred": ["Real integration with hospital worklists, retrieval services and approved channels", "Clinical validation of templates and roles",
                      "Passwords and device bound sessions", "Protocol documents with structured location fields"],
         "known_limitations": ["The span check proves textual support only; negation, timing and attribution need human confirmation",
                               "A policy change marks every package on that policy stale even when visible content is unchanged",
                               "Acknowledgement due times are invented", "macOS run not verified in the build workspace",
-                              "Demo controls can be used by any case participant in demo mode"],
-        "claims_not_made": ["No claim that calls are eliminated", "No clinical accuracy or safety claim", "No certification, compliance or FHIR conformance",
+                              "Demo controls can be used by any case participant in demo mode",
+                              "Assistant boundaries rely on keyword screening and a system prompt; neither is a complete safeguard",
+                              "Free text questions map to intents by keyword rules; unmatched questions get the list of supported questions",
+                              "Live mode has not been exercised against the real API from the build workspace"],
+        "claims_not_made": ["No claim of successful live integration unless live_ai_evaluation holds a founder run", "No claim that calls are eliminated", "No clinical accuracy or safety claim", "No certification, compliance or FHIR conformance",
                             "No production readiness", "No real world results or hospital durations", "No claim that updates are instant"],
     }
     with open(os.path.join(ROOT, "evidence.json"), "w", encoding="utf-8") as f:
@@ -259,7 +345,7 @@ The span check establishes textual support only. Negation (no known allergy to p
 
 ## Extraction cost
 
-Live AI calls recorded in the usage table during this evaluation: {counts['usage_calls']}. No live calls made. The live extractor is tested with mocked HTTP only.
+Live AI calls recorded in the usage table during this evaluation: {counts['usage_calls']}. No live calls are made by this evaluation. The live extractor and assistant are tested with mocked HTTP only. A founder run of scripts/live_eval.py, if present in data/live_eval_result.json, is reported under live_ai_evaluation in evidence.json.
 
 ## Modelled comparison, assumptions stated
 

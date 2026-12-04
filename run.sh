@@ -58,6 +58,17 @@ else
   exit 1
 fi
 
+# Optional live Claude key from the macOS Keychain (see LIVE_AI_SETUP.md). Read only when
+# ANTHROPIC_API_KEY is unset; silently skipped when absent or not on macOS. Never printed.
+# Live use still needs CONTINUUM_ALLOW_LIVE_AI=1.
+if [ -z "${ANTHROPIC_API_KEY:-}" ] && [ "$(uname -s)" = "Darwin" ] && command -v security >/dev/null 2>&1; then
+  if KC_VALUE="$(security find-generic-password -a "$USER" -s continuum-anthropic -w 2>/dev/null)" && [ -n "$KC_VALUE" ]; then
+    export ANTHROPIC_API_KEY="$KC_VALUE"
+    echo "Anthropic key loaded from the macOS Keychain (value not shown). Live AI is $([ "${CONTINUUM_ALLOW_LIVE_AI:-}" = "1" ] && echo "allowed" || echo "off until CONTINUUM_ALLOW_LIVE_AI=1")."
+  fi
+  unset KC_VALUE
+fi
+
 export CONTINUUM_DEMO="${CONTINUUM_DEMO:-1}"
 export CONTINUUM_DB="${CONTINUUM_DB:-data/continuum.db}"
 mkdir -p "$(dirname "$CONTINUUM_DB")"

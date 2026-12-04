@@ -576,3 +576,13 @@ def test_live_eval_mocked_run_is_bounded_and_never_prints_key(tmp_path):
     assert saved["model_id"] == "claude-haiku-5-5"
     text = "\n".join(printed) + json.dumps(saved)
     assert KEY not in text and "SECRET" not in text
+
+
+def test_evidence_release_3_keys():
+    with open(os.path.join(ROOT, "evidence.json"), encoding="utf-8") as f:
+        ev = json.load(f)
+    assert {"tested_source_commit", "tree_dirty", "measured", "live_ai_evaluation", "mock_tested", "modelled", "unvalidated_assumptions",
+            "implemented", "deferred", "known_limitations", "claims_not_made", "previous_releases"} <= set(ev)
+    assert ev["previous_releases"] and ev["previous_releases"][0]["benchmark"]
+    if not os.path.exists(os.path.join(ROOT, "data", "live_eval_result.json")):
+        assert ev["live_ai_evaluation"]["status"] == "not run"

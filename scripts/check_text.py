@@ -12,6 +12,7 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 GIVEN = {"OPUS_EXECUTION_DIRECTIVE.md", "EXECUTION_ADDENDUM_002.md"}  # supplied to us, not created here
 SKIP_DIRS = {".git", ".venv", "venv", "__pycache__", "data", "dist", ".pytest_cache"}
+WORDING_EXEMPT = {"DIRECTIVE_003.md"}  # founder's verbatim text: still scanned for em dash and double hyphens
 EXT = (".md", ".html", ".js", ".css", ".json", ".py")
 EM = chr(0x2014)
 WORDING = re.compile(r"\b(instant(ly)?|real[ -]?time|delivered|received)\b", re.I)
@@ -47,7 +48,7 @@ def main():
                 if not in_code and "--" in stripped:
                     dbl += 1
                     print(f"DOUBLE HYPHEN: {rel}:{i}")
-        if p.endswith((".md", ".html", ".js")) and rel != os.path.join("scripts", "check_text.py"):
+        if p.endswith((".md", ".html", ".js")) and rel != os.path.join("scripts", "check_text.py") and rel not in WORDING_EXEMPT:
             for i, line in enumerate(text.splitlines(), 1):
                 if WORDING.search(line):
                     word += 1
