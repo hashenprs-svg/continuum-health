@@ -43,7 +43,7 @@ Banner on every screen; "Text found in source" with the note that it is not a ch
 
 ## Known defects and limits
 
-- `scripts/check_text.py` reports one wording hit in `DIRECTIVE_003.md` line 7 ("delivered"), a founder supplied document outside my ownership. It does not flag CSS custom properties.
+- `scripts/check_text.py` reports one over claiming wording hit at `DIRECTIVE_003.md` line 7, a founder supplied document outside my ownership. It does not flag CSS custom properties.
 - The candidate list relies on visible focus and labelled list items rather than a full ARIA listbox pattern; screen reader behaviour was not tested with a real screen reader.
 - WCAG 2.2 AA is an aim, not a claim.
 - Topbar encounter and role text truncate with an ellipsis at 1440 px when both are long; the full names appear in the case header.
