@@ -235,7 +235,7 @@ export function packagesHtml() {
     const status = r ? (r.stale ? pill(`Version ${r.version_no} stale`, "warn") : d ? pill(`Version ${r.version_no} released, draft ${d.version_no} pending`, "gold") : pill(`Version ${r.version_no} released, current`, "ok")) : d ? pill("Not released", "muted") : pill("No draft", "muted");
     return `<article class="pkg${r && r.stale ? " is-stale" : ""}" id="pk-${p.recipient_role}" tabindex="-1" aria-labelledby="pkh-${p.recipient_role}">
       <header class="pkg-head"><h3 id="pkh-${p.recipient_role}">${esc(ROLE_LABEL[p.recipient_role])}</h3>${status}</header>
-      <p class="pkg-own"><span class="k">Only in this package</span> ${own.length ? esc(own.join(", ")) : "Nothing beyond the shared fields"}</p>
+      <p class="pkg-own"><span class="k">Beyond the shared fields</span> ${own.length ? esc(own.join(", ")) : "Nothing beyond the shared fields"}</p>
       ${r ? `<div class="pkg-sec"><p class="pkg-k">Released version ${r.version_no} <span class="mono" title="${esc(r.content_hash)}">${esc(hash(r.content_hash, 10))}</span></p>
         ${r.stale ? `<div class="note n-warn"><p class="note-h">Stale: ${esc(r.stale_reason)}</p><p>Direct communication required. Use the existing escalation process.</p></div>` : ""}
         <ul class="deliv">${r.deliveries.map((x) => `<li><span class="who">${esc(who(x.user_id))}</span>${deliveryPill(x)}${x.failed_at ? `<button class="btn sm" data-a="redeliver" data-rev="${r.rev_id}" data-user="${x.user_id}">Retry delivery</button>` : ""}</li>`).join("")}</ul>
