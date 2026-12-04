@@ -13,6 +13,7 @@ from .util import add_minutes, canonical, hash_obj, new_id, sha256_hex
 
 DIRECT_CONTACT_NOTICE = "Direct communication required. Use the existing escalation process."
 NOT_RECORDED = "Not recorded in CONTINUUM. Follow the existing clinical process."
+UNSCOPED = "*"  # review valid in every institutional context (used by the credential example)
 
 
 # ---------- lookups and authorisation ----------
@@ -294,7 +295,8 @@ def add_manual(conn, case_id, prop, item, value_text, unit_text, actor, expected
         _vocab_check(conn, case, prop)
         now = clock.now(conn)
         rev = _insert_block(conn, case_id, prop, item, value_text, unit_text, "manual", "reviewed", actor, now,
-                            effective_at=effective_at, expires_at=expires_at, scope_org_id=scope_org_id or case["origin_org_id"], reviewed=True)
+                            effective_at=effective_at, expires_at=expires_at,
+                            scope_org_id=None if scope_org_id == UNSCOPED else (scope_org_id or case["origin_org_id"]), reviewed=True)
         _bump(conn, case_id)
         blast = affected(conn, {"case_id": case_id, "kind": "manual", "ref": rev, "slots": [prop], "reason": f"Added: {prop}"}, actor, now)
         return {"rev_id": rev, "change_id": blast["change_id"], "blast": blast}

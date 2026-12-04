@@ -15,3 +15,11 @@ One line per reversible engineering choice. Format: stage, decision, reason.
 - S1: administrative auto release happens only for evidence changes (slot changes), never for template or policy changes, and only when every changed property is on the policy allowlist (I21).
 - S1: a policy change alters the policy hash in every fingerprint, so every package on that policy is flagged stale even if its visible content is unchanged. This follows directive section 6 literally.
 - S1: a correction submitted without reviewer permission creates a candidate and marks the old reviewed value disputed, so the warning travels at once (D7).
+- S2: the demo login has no password and lists synthetic demo accounts, labelled as such. Sessions are random 32 byte tokens in an HttpOnly SameSite=Strict cookie with a 12 hour lifetime.
+- S2: `POST /api/cases/{id}/compile` reports current drafts and whether each equals a fresh compile, because the engine keeps drafts current after every change.
+- S2: extra routes (demo accounts, participants, sources, accept supported, redeliver, changes, demo faults, demo summary text). Reason: interface and tests for I20 and delivery failure.
+- S3: blast radius labels follow recorded facts (I24): "unchanged, acknowledgement preserved" only when every recipient acknowledged; otherwise "unchanged, not reissued".
+- S4: the recorded extraction fixture deliberately includes one unsupported allergy candidate ("No known allergies", not in the source) to show the support check in the demo. It is labelled Recorded extraction.
+- S5: finding, one core change for the credential example: `add_manual` accepts `ops.UNSCOPED` to record a review valid in every institutional context. Without it every manual review was scoped to the case origin organisation.
+- S5: the protocol example was built (minimal) with no core change: document, version and page are recorded as the first line of each immutable source.
+- S5: scripts/check_text.py enforces the founder rule and the I24 wording rule on created files.

@@ -446,7 +446,5 @@ def test_release_revalidation_input_expired(env):
     ops.add_manual(conn, cid, "infection_precautions", "", "Standard precautions", "", "u_referrer", version(conn, cid), expires_at="2026-12-05T09:10:00Z")
     d = draft(conn, cid, "receiving")
     from continuum.core import clock
-    with conn:
-        pass
     clock.set_now(conn, "2026-12-05T09:11:00Z")  # time passes without a tick
     assert "changed since this draft was compiled" in _raw_release(conn, cid, d)
