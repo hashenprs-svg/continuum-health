@@ -198,7 +198,7 @@ export function reviewedHtml() {
 // ---------- fields, diffs, exceptions ----------
 function fieldsHtml(content, shared) {
   return `<dl class="fields">${content.fields.map((f) => `<div class="f-row${shared && !shared.has(f.property) ? " specific" : ""}"><dt>${esc(PROP_LABEL(f.property))}${f.consequence === "administrative" ? ` <span class="tag">admin</span>` : ""}${shared && !shared.has(f.property) ? ` <span class="tag t-gold">this recipient only</span>` : ""}</dt><dd>${f.entries.length
-    ? f.entries.map((e) => `<div class="f-val">${e.item ? `<span class="item">${esc(e.item)}</span> ` : ""}${esc(e.value_text)} ${esc(e.unit_text)}${e.state === "disputed" ? " " + pill("Disputed, last known value", "warn") : ""}
+    ? f.entries.map((e) => `<div class="f-val">${e.item && !String(e.value_text).toLowerCase().startsWith(String(e.item).toLowerCase()) ? `<span class="item">${esc(e.item)}</span> ` : ""}${esc(e.value_text)} ${esc(e.unit_text)}${e.state === "disputed" ? " " + pill("Disputed, last known value", "warn") : ""}
       ${S.acts.has("dispute") && e.state === "reviewed" && !isRef() ? `<button class="btn link sm" data-a="dispute" data-rev="${e.rev_id}" aria-label="Dispute ${esc(PROP_LABEL(f.property))} ${esc(e.item)}">Dispute</button>` : ""}</div>`).join("")
     : (content.missing.includes(f.property) ? pill("Missing, required", "bad") : `<span class="quiet">Not provided</span>`)}</dd></div>`).join("")}</dl>
     ${content.withheld_by_policy && content.withheld_by_policy.length ? `<p class="hint">Withheld by policy: ${esc(content.withheld_by_policy.map(PROP_LABEL).join(", "))}</p>` : ""}`;
