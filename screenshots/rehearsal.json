@@ -1,7 +1,7 @@
 {
   "what": "Scripted browser rehearsal of the seven beat demo through the real interface, machine speed, no narration",
   "viewport": "1440x900",
-  "total_seconds": 5.27,
+  "total_seconds": 5.12,
   "beats": [
     {
       "beat": 1,
@@ -10,32 +10,32 @@
     },
     {
       "beat": 2,
-      "seconds": 2.54,
+      "seconds": 2.47,
       "checked": "allergy gap shown once, unsupported candidate replaced by a manual value"
     },
     {
       "beat": 3,
-      "seconds": 2.89,
+      "seconds": 2.84,
       "checked": "three packages released by one action"
     },
     {
       "beat": 4,
-      "seconds": 2.99,
+      "seconds": 2.91,
       "checked": "three acknowledgements recorded through the labelled demo control"
     },
     {
       "beat": 5,
-      "seconds": 4.28,
+      "seconds": 4.17,
       "checked": "correction recorded"
     },
     {
       "beat": 6,
-      "seconds": 4.7,
+      "seconds": 4.51,
       "checked": "retrieval and receiving affected, coordinator unchanged, from engine data"
     },
     {
       "beat": 7,
-      "seconds": 5.27,
+      "seconds": 5.12,
       "checked": "version 2 released to two teams, retrieval overdue, clinical acceptance not recorded"
     }
   ]

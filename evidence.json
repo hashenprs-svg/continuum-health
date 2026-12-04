@@ -1,34 +1,34 @@
 {
- "generated_at": "2026-12-04T16:50:14Z",
+ "generated_at": "2026-12-04T16:54:32Z",
  "release": "3",
- "tested_source_commit": "ae6ec009608880b578f314f11808f35c45c3ec4f",
+ "tested_source_commit": "26b4f38f9d8ff77f255e920785c1634fb101239f",
  "tree_dirty": true,
- "commit": "ae6ec009608880b578f314f11808f35c45c3ec4f",
+ "commit": "26b4f38f9d8ff77f255e920785c1634fb101239f",
  "commit_note": "tested_source_commit is HEAD when this file was generated; every figure below was measured on that source. This file is committed afterwards, so a later commit containing only regenerated evidence (evidence.json and EVALUATION.md) is expected. tree_dirty true would mean uncommitted source changes were present at generation. This corrects the earlier provenance note, which named the commit field without stating the tree state.",
  "data": "Synthetic data only. No figure here comes from a hospital.",
  "measured": {
   "tests": {
-   "passed": 143,
-   "failed": 1,
+   "passed": 144,
+   "failed": 0,
    "errors": 0,
-   "summary": "1 failed, 143 passed, 1 skipped in 67.37s (0:01:07)",
+   "summary": "144 passed, 1 skipped in 68.10s (0:01:08)",
    "source": "python -m continuum.eval (this invocation): python -m pytest -q tests"
   },
   "oracle": {
    "sequences": 200,
-   "mutations": 2078,
+   "mutations": 2074,
    "mismatches": 0,
    "post_check_failures": 0,
-   "skipped": 722,
+   "skipped": 726,
    "by_kind": {
     "add_candidate": 418,
     "policy": 215,
-    "clock": 199,
+    "clock": 198,
     "template": 230,
-    "manual": 174,
-    "release": 405,
+    "manual": 173,
+    "release": 402,
     "expire": 176,
-    "supersede": 58,
+    "supersede": 59,
     "review": 79,
     "dispute": 70,
     "reject": 54
@@ -75,7 +75,7 @@
   },
   "staged_demo": {
    "staged": {
-    "case_id": "case_484510bb280e",
+    "case_id": "case_f9432f54cad1",
     "extractor": "Recorded extraction",
     "candidates": 24,
     "bulk_accepted": 3,
@@ -139,18 +139,18 @@
    "operations": {
     "compile": {
      "runs": 200,
-     "median_ms": 0.44,
-     "worst_ms": 0.49
+     "median_ms": 0.47,
+     "worst_ms": 1.9
     },
     "affected": {
      "runs": 200,
-     "median_ms": 1.18,
-     "worst_ms": 1.45
+     "median_ms": 1.25,
+     "worst_ms": 3.98
     },
     "correction_end_to_end": {
      "runs": 200,
-     "median_ms": 3.77,
-     "worst_ms": 6.98
+     "median_ms": 3.8,
+     "worst_ms": 15.21
     }
    },
    "source": "python -m continuum.eval (this invocation): continuum.eval.latency(n=200)"
@@ -245,7 +245,7 @@
   "tests": {
    "passed": 43,
    "failed": 0,
-   "summary": "43 passed in 11.25s"
+   "summary": "43 passed in 10.70s"
   },
   "covered": [
    "Model discovery and selection, configured model missing from the list",
