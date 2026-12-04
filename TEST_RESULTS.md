@@ -33,6 +33,13 @@ Final suite run (data/oracle_last_run.json): **200 sequences, 2077 mutations che
 
 `python scripts/check_text.py`: em dash characters 0, double hyphens in documents 0, over claiming wording hits 0.
 
-## Clean extract verification
+## Clean extract verification (S6)
 
-See the section appended at the end of S6 below.
+Archive `dist/continuum-source.zip` (from `git archive`) was extracted to an empty temporary directory. In that copy:
+
+- `PORT=8799 ./run.sh` found /usr/local/bin/python3.13, created a fresh .venv, installed the pinned requirements, seeded `data/continuum.db` and served the page with the banner on 127.0.0.1:8799.
+- `.venv/bin/python scripts/demo_walkthrough.py http://127.0.0.1:8799` against that server: 8 of 8 steps passed.
+- `.venv/bin/python -m pytest -q tests`: 66 passed, 0 failed, 1 warning (StarletteDeprecationWarning from the FastAPI test client, harmless).
+- `git bundle verify dist/continuum.bundle`: okay.
+
+Not verified here: the macOS run itself (no Mac in the build workspace). run.sh was syntax checked and its interpreter search was exercised on Linux only.
