@@ -278,7 +278,11 @@ export async function handle(a, ds) {
     const src = await act(() => api(`/api/cases/${c}/sources`, { method: "POST", body: { text } }));
     if (!src) return;
     const r = await act(() => api(`/api/cases/${c}/sources/${src.source_id}/propose`, { method: "POST" }));
-    if (r) toast(r.status === "degraded" && !r.extractor ? r.message : `${r.candidates.length} candidates proposed by ${r.origin_label || r.origin}. Review each one.`, r.status === "degraded");
+    if (r) {
+      const failed = r.status === "degraded" && !r.extractor && !(r.candidates && r.candidates.length);
+      const note = r.degraded && !failed ? ` Note: ${r.degraded}` : "";
+      toast(failed ? (r.message || r.degraded || "Extraction unavailable. Enter values manually.") : `${(r.candidates || []).length} candidates proposed by ${r.origin_label || r.origin}. Review each one.${note}`, failed);
+    }
     return;
   }
   if (a === "accept-all") return act(() => api(`/api/cases/${c}/blocks/accept-supported`, { method: "POST", body: { expected_version: ver() } }), (r) => `${r.accepted.length} administrative values accepted. ${r.needs_individual_confirmation.length} need individual confirmation.`);

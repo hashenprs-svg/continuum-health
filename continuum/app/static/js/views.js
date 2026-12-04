@@ -167,7 +167,7 @@ export function candsHtml() {
         aria-label="${esc(PROP_LABEL(b.property))}${b.item ? " " + esc(b.item) : ""}: ${esc(b.value_text)} ${esc(b.unit_text)}. ${ok ? (b.method === "manual" ? "Manual entry" : "Text found in source") : "Text not found in source"}">
         <div class="cand-top"><span class="cand-prop">${esc(PROP_LABEL(b.property))}${itemTxt(b)}</span>${checkPill(b)}</div>
         <div class="cand-val">${esc(b.value_text)}${b.unit_text ? ` <span class="unit">${esc(b.unit_text)}</span>` : ""}</div>
-        <div class="cand-meta"><span>Origin: ${esc(b.origin)}</span>${b.supersedes_rev ? `<span>Proposed correction of <span class="mono">${esc(b.supersedes_rev)}</span></span>` : ""}${b.uncertainty ? `<span class="uncert">Uncertainty: ${esc(b.uncertainty)}</span>` : ""}</div>
+        <div class="cand-meta"><span>Origin: ${esc(b.origin)}</span>${b.supersedes_rev ? `<span>Proposed correction of <span class="mono">${esc(b.supersedes_rev)}</span></span>` : ""}${(b.uncertainty || b.checks.uncertainty) ? `<span class="uncert">Uncertainty: ${esc(b.uncertainty || b.checks.uncertainty)}</span>` : ""}</div>
         ${!ok ? `<p class="cand-fail">${ICON.alert}<span>Failed: ${esc(b.checks.checks.filter((c) => !c.passed).map((c) => CHECK_LABEL[c.name] || c.name.replace(/_/g, " ")).join("; "))}. Held back: enter a manual value or reject.</span></p>` : ""}
         ${admin || !ok ? "" : `<p class="cand-guide">Confirm the meaning, not just the words: check negation, timing and attribution.</p>`}
         <div class="cand-actions">${admin
@@ -259,7 +259,7 @@ export function packagesHtml() {
     </div>
     <div class="comp-wires" aria-hidden="true"><span></span><span></span><span></span></div>
     <div class="pkg-cols">${cols}</div>
-    <div class="release-bar" id="release-bar" tabindex="-1"><div><p class="rb-title">Release</p><p class="hint">One action releases every ticked draft, bound to its content hash. Recipients then see it as "Available in worklist". Release readiness is not clinical completeness, and release does not mean opened, acknowledged or accepted.</p></div>
+    <div class="release-bar" id="release-bar" tabindex="-1"><div class="rb-text"><p class="rb-title">Release ${ready.length ? `${ready.length} ticked draft${ready.length > 1 ? "s" : ""}` : ""}</p><p class="hint">One action, each draft bound to its content hash. Recipients then see "Available in worklist". Release readiness is not clinical completeness, and release does not mean opened, acknowledged or accepted.</p></div>
       <button class="btn primary lg" data-a="release" ${ready.length ? "" : "disabled"}>Release ticked drafts</button></div>
   </section>`;
 }
@@ -291,11 +291,12 @@ export function worklistHtml() {
       <p class="meta">Version ${p.version_no}${p.diff && p.diff.length ? `, replaces version ${p.version_no - 1}` : ""}. Content hash <span class="mono" title="${esc(p.content_hash)}">${esc(hash(p.content_hash, 10))}</span></p></div>${deliveryPill(p.delivery)}</header>
     ${p.stale ? `<div class="note n-warn"><p class="note-h">Under reassessment: ${esc(p.stale_reason)}</p><p>Last known values are shown below. Direct communication required. Use the existing escalation process.</p></div>` : ""}
     ${diffHtml(p.diff, `Changes since version ${p.version_no - 1}`)}${excHtml(p.exceptions)}
-    ${fieldsHtml(p.content)}
     <div class="wl-actions"><p class="hint">Acknowledging records that you have seen this exact version. It is not clinical acceptance or transfer of care.</p>
       <div class="btn-row"><button class="btn ghost" data-a="receipt" data-rev="${p.rev_id}">Receipt</button>
       ${!p.delivery.opened_at ? `<button class="btn" data-a="open" data-rev="${p.rev_id}">Mark opened</button>` : ""}
       ${!p.delivery.acknowledged_at ? `<button class="btn primary" data-a="ack" data-rev="${p.rev_id}" data-hash="${p.content_hash}" ${p.stale ? "disabled title='A corrected version is being prepared'" : ""}>Acknowledge version ${p.version_no}</button>` : pill(`Acknowledged version ${p.version_no} at ${hhmm(p.delivery.acknowledged_at)}`, "ok")}</div></div>
+    <h3 class="sec-h sm wl-fields-h">Package contents</h3>
+    ${fieldsHtml(p.content)}
   </section>`).join("");
 }
 

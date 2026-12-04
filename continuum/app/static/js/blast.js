@@ -91,7 +91,7 @@ export function blastHtml() {
         <span class="bx-title">${esc(roleName(p.recipient_role))}</span>
         ${pill(cap(p.label), p.affected ? "warn" : "ok")}
         <span class="bx-rev">${esc(revisionText(p))}</span>
-        <span class="bx-hash">Hash <span class="mono">${esc(hash(p.content_hash, 10))}</span></span></button>
+</button>
       <div class="bx-recips" style="grid-row:${i + 1}">${p.recipients.map((r) => {
         const prev = p.detail ? p.detail.deliveries.find((d) => d.user_id === r.user_id) : null;
         const k = r.acknowledged_at ? "ok" : r.overdue ? "bad" : "gold";

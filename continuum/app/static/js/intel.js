@@ -82,13 +82,15 @@ export function intelHtml() {
       ${a.references && a.references.length ? `<p class="ref-h">Go to</p><ul class="refs">${a.references.map((r, i) => `<li><button class="btn link sm" data-ref="${i}">${esc(r.label)}</button></li>`).join("")}</ul>` : ""}
       ${a.limitation ? `<p class="ans-limit">${esc(a.limitation)}</p>` : ""}
       ${a.fallback_reason ? `<p class="hint">Answered offline: ${esc(a.fallback_reason)}</p>` : ""}
-      ${a.usage && (a.usage.input_tokens || a.usage.output_tokens) ? `<p class="hint">${a.usage.input_tokens + a.usage.output_tokens} tokens, USD ${Number(a.usage.cost_usd || 0).toFixed(4)}${st.budget && !st.budget.pricing_verified ? " (estimated, pricing unverified)" : ""}</p>` : ""}
+      ${a.usage && (a.usage.input_tokens || a.usage.output_tokens) ? `<p class="hint">${a.usage.input_tokens + a.usage.output_tokens} tokens, USD ${Number(a.usage.cost_usd || 0).toFixed(4)}${a.usage.cost_label ? ` (${esc(a.usage.cost_label)})` : st.budget && !st.budget.pricing_verified ? " (estimated, pricing unverified)" : ""}</p>` : ""}
     </article>`;
   return `<section class="side-sec intel" aria-labelledby="intel-h">${head.replace("<h2", '<h2 id="intel-h"')}
     <p class="intel-mode-line"><span class="k">Assistance</span> ${esc(st.assistant_mode)}<br><span class="k">Extraction</span> ${esc(st.extraction_mode)}</p>
+    ${st.extraction_fallback ? `<p class="hint">${esc(st.extraction_fallback)}</p>` : ""}
+    ${st.last_error ? `<p class="hint intel-err">${esc(st.last_error)}</p>` : ""}
     ${sugg}
     <form class="ask" data-intel="form"><label class="sr" for="intel-q">Ask about this case</label>
-      <input id="intel-q" data-focus-key="intel-q" placeholder="Ask about this case" autocomplete="off" ${I.busy ? "disabled" : ""}>
+      <input id="intel-q" data-focus-key="intel-q" placeholder="Ask about this case" maxlength="500" autocomplete="off" ${I.busy ? "disabled" : ""}>
       <button class="btn sm" type="submit" ${I.busy ? "disabled" : ""}>Ask</button></form>
     <div class="intel-body" aria-live="polite">${body}</div>
     <p class="hint">Answers explain what your role can already see. They are not clinical advice and cannot change the case.</p></section>`;
@@ -99,7 +101,7 @@ export function intelBind(root) {
   const f = root.querySelector('[data-intel="form"]');
   if (f) {
     const q = f.querySelector("input"); q.value = I.question || ""; q.oninput = () => (I.question = q.value);
-    f.onsubmit = (e) => { e.preventDefault(); const t = q.value.trim(); if (t) ask({ intent: null, question: t }); };
+    f.onsubmit = (e) => { e.preventDefault(); const t = q.value.trim().slice(0, 500); if (t) ask({ intent: null, question: t }); };
   }
   const c = root.querySelector('[data-intel="cancel"]'); if (c) c.onclick = () => { if (I.controller) I.controller.abort("cancel"); };
   const r = root.querySelector('[data-intel="retry"]'); if (r) r.onclick = () => I.last && ask(I.last);
@@ -109,7 +111,12 @@ export function intelBind(root) {
 async function follow(ref) {
   const m = await app();
   if (!ref) return;
-  if (ref.type === "receipt") return m.openReceipt(ref.id);
+  if (ref.type === "receipt") {
+    const p = (S.data.packages?.packages || []).find((x) => x.package_id === ref.id);
+    const rev = p ? p.released?.rev_id : ref.id;
+    if (rev) return m.openReceipt(rev);
+    return m.goTab(ref.tab || "packages");
+  }
   if (ref.type === "change") return m.goTab("blast", { change: ref.id });
   if (ref.type === "block") return m.goTab(ref.tab || "work", { focus: `[data-sel="${ref.id}"]` });
   if (ref.type === "package") {
