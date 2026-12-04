@@ -12,3 +12,4 @@ data/*
 !data/live_eval_result.json
 .DS_Store
 dist/
+guest_site_config.json
