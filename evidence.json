@@ -1,14 +1,17 @@
 {
- "generated_at": "2026-12-04T15:21:25Z",
- "commit": "d531444b87f575d97478df3ab0e38ac36d57f4ac",
- "commit_note": "HEAD at generation time. This file is committed afterwards, so the commit that contains it is a later one.",
+ "generated_at": "2026-12-04T16:33:20Z",
+ "release": "3",
+ "tested_source_commit": "39ea8dc604c48ba3cb3f7fd47ff28d20024fbb0e",
+ "tree_dirty": false,
+ "commit": "39ea8dc604c48ba3cb3f7fd47ff28d20024fbb0e",
+ "commit_note": "tested_source_commit is HEAD when this file was generated; every figure below was measured on that source. This file is committed afterwards, so a later commit containing only regenerated evidence (evidence.json and EVALUATION.md) is expected. tree_dirty true would mean uncommitted source changes were present at generation. This corrects the earlier provenance note, which named the commit field without stating the tree state.",
  "data": "Synthetic data only. No figure here comes from a hospital.",
  "measured": {
   "tests": {
-   "passed": 89,
+   "passed": 120,
    "failed": 0,
    "errors": 0,
-   "summary": "89 passed in 25.67s",
+   "summary": "120 passed in 33.81s",
    "source": "python -m continuum.eval (this invocation): python -m pytest -q tests"
   },
   "oracle": {
@@ -18,16 +21,16 @@
    "post_check_failures": 0,
    "skipped": 723,
    "by_kind": {
-    "add_candidate": 417,
+    "add_candidate": 418,
     "policy": 215,
-    "clock": 199,
-    "template": 229,
-    "manual": 174,
-    "release": 405,
-    "expire": 178,
+    "clock": 197,
+    "template": 230,
+    "manual": 175,
+    "release": 403,
+    "expire": 177,
     "supersede": 58,
-    "review": 78,
-    "dispute": 70,
+    "review": 79,
+    "dispute": 71,
     "reject": 54
    },
    "source": "python -m continuum.eval (this invocation): continuum.testing.oracle.run(sequences=200, steps=14)"
@@ -72,7 +75,7 @@
   },
   "staged_demo": {
    "staged": {
-    "case_id": "case_7958601e6ea8",
+    "case_id": "case_77f1e2068407",
     "extractor": "Recorded extraction",
     "candidates": 24,
     "bulk_accepted": 3,
@@ -136,18 +139,18 @@
    "operations": {
     "compile": {
      "runs": 200,
-     "median_ms": 0.68,
-     "worst_ms": 1.01
+     "median_ms": 0.44,
+     "worst_ms": 2.07
     },
     "affected": {
      "runs": 200,
-     "median_ms": 1.95,
-     "worst_ms": 4.04
+     "median_ms": 1.15,
+     "worst_ms": 1.85
     },
     "correction_end_to_end": {
      "runs": 200,
-     "median_ms": 6.24,
-     "worst_ms": 12.24
+     "median_ms": 3.45,
+     "worst_ms": 6.88
     }
    },
    "source": "python -m continuum.eval (this invocation): continuum.eval.latency(n=200)"
@@ -232,6 +235,82 @@
    "source": "python -m continuum.eval (this invocation): continuum.eval.adversarial()"
   }
  },
+ "live_ai_evaluation": {
+  "status": "not run",
+  "detail": "No live evaluation result is present. Live integration is not claimed; see mock_tested.",
+  "how_to_run": "LIVE_AI_SETUP.md"
+ },
+ "mock_tested": {
+  "statement": "Exercised with mocked HTTP transports only. These tests show the code paths behave as specified; they are not evidence of live model quality.",
+  "tests": {
+   "passed": 43,
+   "failed": 0,
+   "summary": "43 passed in 10.77s"
+  },
+  "covered": [
+   "Model discovery and selection, configured model missing from the list",
+   "Structured output request and server side validation",
+   "HTTP 400 fallback to a plain JSON instruction, recorded per request",
+   "Malformed response rejected whole, nothing stored",
+   "Unsupported and ambiguous quotes flagged and not acceptable",
+   "Timeout and server error with one retry, no retry on other 4xx",
+   "Budget cap across restart and demo reset, request cap, input cap",
+   "Prompt injection in source text and in an assistant question",
+   "Assistant permission isolation per role, cross case leakage, read only behaviour, attempted mutation",
+   "Clinical advice boundary and real patient data refusal before any model call",
+   "Offline fallback and mode labels in every state",
+   "Streaming route (server sent events) and the bounded live evaluation script"
+  ],
+  "source": "python -m continuum.eval (this invocation): python -m pytest -q tests/test_intelligence.py tests/test_extraction.py"
+ },
+ "unvalidated_assumptions": [
+  "Pricing in data/pricing.json is as recorded from the official page on 5 December 2026; not rechecked at run time",
+  "The founder's approximately 50 USD credit balance has not been verified by CONTINUUM",
+  "The structured output parameter output_config.format is accepted by the account's chosen model; the 400 fallback covers the case where it is not",
+  "Keyword screening catches the clinical and real data requests it was written for; it is a limited safeguard",
+  "Acknowledgement due times and templates are invented for the synthetic demo"
+ ],
+ "previous_releases": [
+  {
+   "release": "2 (qualified-q2)",
+   "generated_at": "2026-12-04T15:21:25Z",
+   "commit": "d531444b87f575d97478df3ab0e38ac36d57f4ac",
+   "tests": {
+    "passed": 89,
+    "failed": 0,
+    "errors": 0,
+    "summary": "89 passed in 25.67s"
+   },
+   "oracle": {
+    "sequences": 200,
+    "mutations": 2077,
+    "mismatches": 0
+   },
+   "benchmark": {
+    "methodology": "In process, in memory SQLite, seeded demo case after the first release. compile: compile_package on the receiving package. affected: affected() for a medication slot change with no state change. correction_end_to_end: ops.correct submitted as reviewed, alternating two values, including invalidation, drafts and audit. Wall clock via time.perf_counter.",
+    "machine": "Linux x86_64, Python 3.13.18",
+    "operations": {
+     "compile": {
+      "runs": 200,
+      "median_ms": 0.68,
+      "worst_ms": 1.01
+     },
+     "affected": {
+      "runs": 200,
+      "median_ms": 1.95,
+      "worst_ms": 4.04
+     },
+     "correction_end_to_end": {
+      "runs": 200,
+      "median_ms": 6.24,
+      "worst_ms": 12.24
+     }
+    },
+    "source": "python -m continuum.eval (this invocation): continuum.eval.latency(n=200)"
+   },
+   "note": "Copied unchanged from the evidence.json of the earlier release when release 3 evidence was generated."
+  }
+ ],
  "modelled": {
   "is_measurement": false,
   "statement": "A model built on the challenge owner's description of the problem. Not a measurement. No durations. Mandatory clinical calls, including the direct communication CONTINUUM requires after a clinical correction or dispute, are not counted as removable.",
@@ -263,7 +342,11 @@
   "Four role interface with blast radius view, polling every 2 seconds",
   "Credential and protocol examples on the same core",
   "Live extractor gated behind ANTHROPIC_API_KEY and CONTINUUM_ALLOW_LIVE_AI=1, tested with mocked HTTP",
-  "Demo staging script and demo acknowledge control recorded as the real recipients"
+  "Demo staging script and demo acknowledge control recorded as the real recipients",
+  "Release 3: shared Anthropic provider with model discovery, pricing file, budget and request caps persisted in the usage ledger",
+  "Release 3: structured live extraction with server side span computation, uncertainty notes and HTTP 400 fallback",
+  "Release 3: CONTINUUM Intelligence assistant with permission filtered facts, deterministic answers, boundary screen, optional live explanation and streaming",
+  "Release 3: intelligence status and mode labels, bounded live evaluation script, Keychain based key setup"
  ],
  "deferred": [
   "Real integration with hospital worklists, retrieval services and approved channels",
@@ -276,9 +359,13 @@
   "A policy change marks every package on that policy stale even when visible content is unchanged",
   "Acknowledgement due times are invented",
   "macOS run not verified in the build workspace",
-  "Demo controls can be used by any case participant in demo mode"
+  "Demo controls can be used by any case participant in demo mode",
+  "Assistant boundaries rely on keyword screening and a system prompt; neither is a complete safeguard",
+  "Free text questions map to intents by keyword rules; unmatched questions get the list of supported questions",
+  "Live mode has not been exercised against the real API from the build workspace"
  ],
  "claims_not_made": [
+  "No claim of successful live integration unless live_ai_evaluation holds a founder run",
   "No claim that calls are eliminated",
   "No clinical accuracy or safety claim",
   "No certification, compliance or FHIR conformance",
