@@ -9,7 +9,7 @@ Before the call (not on screen): `./run.sh`, then in a second terminal `.venv/bi
 | Time | Beat, what to click | What to say |
 | :- | :- | :- |
 | 0 to 12 s | 1. Capture and review tab: source beside candidates. On Observation (hr) press "Confirm value" | "Captured once. Each value is tied to the words it came from, and clinical values are confirmed one at a time, because text in the source is not the same as the right meaning." |
-| 12 to 25 s | 2. Packages and release: allergy missing, listed once for two teams. Capture and review: on the held allergy candidate press "Enter manual value", type Penicillin, rash, reported by patient | "The extractor invented 'no known allergies'. It was held back. The gap shows once, for the two teams that need it." |
+| 12 to 25 s | 2. Packages and release: allergy missing, listed once for two teams. Capture and review: on the held allergy candidate press "Enter manual value", type Penicillin, rash, reported by patient | "This is a recorded extraction with one deliberately faulty candidate, 'no known allergies', which is not in the source. It was held back. The gap shows once, for the two teams that need it." |
 | 25 to 37 s | 3. Packages and release: three drafts ticked, press "Release ticked drafts" | "Three tailored packages, one release. Each is now available in that team's worklist." |
 | 37 to 45 s | 4. Header: "Demo: recipients open and acknowledge" | "Each team acknowledges the exact version it saw. This button performs the real acknowledgements as those users and is marked as a demo control in the audit." |
 | 45 to 58 s | 5. Capture and review, Reviewed information: "Correct" on ondansetron, 4 mg to 8 mg, keep "Submit as reviewed" | "A quantity was wrong. One correction, with a direct communication notice." |
@@ -32,7 +32,7 @@ If the second acknowledge button is not visible, the one line equivalent is: `cu
 
 | Step | Who, what to click | What to say (one line) |
 | :- | :- | :- |
-| 1 | Referrer: Capture and review, "Load synthetic summary", "Capture and propose", then "Accept low risk administrative fields only", then "Confirm value" on each clinical and identity candidate | "Captured once. Every candidate is tied to the exact words it came from; clinical values are confirmed one at a time, and the one the extractor made up about allergies is held back." |
+| 1 | Referrer: Capture and review, "Load synthetic summary", "Capture and propose", then "Accept low risk administrative fields only", then "Confirm value" on each clinical and identity candidate | "Captured once. Every candidate is tied to the exact words it came from; clinical values are confirmed one at a time, and the deliberately faulty allergy candidate in the recorded extraction is held back." |
 | 2 | Referrer: Reject the unsupported allergy candidate, "Add a value manually" with property allergy | "Allergy was missing for two teams, listed once. Only those two drafts changed; the coordinator never asked for it." |
 | 3 | Referrer: Packages and release, "Release ticked drafts". Each recipient: "Acknowledge version 1" | "One release, three tailored packages. Each team acknowledges the exact version it saw." |
 | 4 | Referrer: Reviewed information, "Correct" on ondansetron, change 4 mg to 8 mg, keep "Submit as reviewed". The Blast radius tab opens | "Only retrieval and receiving go stale, with a direct communication notice. The coordinator keeps its acknowledgement because nothing it holds changed." |
