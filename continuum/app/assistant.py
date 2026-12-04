@@ -411,7 +411,7 @@ def suggestions(conn, case_id, user):
 # ---------- ask ----------
 
 def _clean(text):
-    return (text or "").replace("—", ", ").replace("–", ", ").replace("--", ", ").strip()
+    return (text or "").replace("\u2014", ", ").replace("\u2013", ", ").replace("--", ", ").strip()
 
 
 def _audit(conn, case_id, user, intent, mode, focus):
@@ -501,7 +501,7 @@ def ask_stream(conn, case_id, user, intent=None, question=None, focus=None, prov
             try:
                 while True:
                     if ev[0] == "delta":
-                        t = ev[1].replace("—", ", ").replace("–", ", ")
+                        t = ev[1].replace("\u2014", ", ").replace("\u2013", ", ")
                         if t:
                             yield "delta", {"text": t}
                     elif ev[0] == "done":
