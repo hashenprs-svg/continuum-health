@@ -7,6 +7,9 @@ __pycache__/
 *.db-journal
 *.db-wal
 *.db-shm
-data/
+data/*
+!data/pricing.json
+!data/live_eval_result.json
 .DS_Store
 dist/
+guest_site_config.json

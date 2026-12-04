@@ -87,8 +87,20 @@ def connect(path: str | None = None) -> sqlite3.Connection:
     return conn
 
 
+USAGE_COLUMNS = {"purpose": "TEXT", "latency_ms": "INTEGER", "status": "TEXT", "estimated": "INTEGER NOT NULL DEFAULT 0", "output_path": "TEXT"}
+
+
+def migrate(conn: sqlite3.Connection) -> None:
+    """Release 3: extend the usage ledger in place. Existing rows keep their values."""
+    have = {r["name"] for r in conn.execute("PRAGMA table_info(usage)")}
+    for name, decl in USAGE_COLUMNS.items():
+        if name not in have:
+            conn.execute(f"ALTER TABLE usage ADD COLUMN {name} {decl}")
+
+
 def init_schema(conn: sqlite3.Connection, start_time: str = "2026-12-05T09:00:00Z") -> None:
     conn.executescript(SCHEMA)
+    migrate(conn)
     if conn.execute("SELECT 1 FROM clock WHERE id = 1").fetchone() is None:
         conn.execute("INSERT INTO clock(id, now) VALUES (1, ?)", (start_time,))
 

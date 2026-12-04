@@ -4,6 +4,7 @@ Creates fictional organisations, one demo user per role, synthetic templates and
 and one empty transfer case for a clearly fictional patient. Resets the database file.
 """
 import os
+import sqlite3
 
 from continuum.core import ops
 from continuum.core.db import connect, default_db_path, init_schema
@@ -34,21 +35,46 @@ def seed(conn) -> str:
                            participants, domain.PACKAGE_SPECS)
 
 
+def _save_usage(conn):
+    """The AI usage ledger survives demo resets so the budget cap holds across restarts."""
+    try:
+        return [dict(r) for r in conn.execute("SELECT * FROM usage")]
+    except sqlite3.Error:
+        return []
+
+
+def _restore_usage(conn, rows):
+    for r in rows:
+        r.pop("id", None)
+        cols = [c for c in r if c in {x["name"] for x in conn.execute("PRAGMA table_info(usage)")}]
+        conn.execute(f"INSERT INTO usage({', '.join(cols)}) VALUES ({', '.join('?' for _ in cols)})", [r[c] for c in cols])
+
+
 def reset(path: str | None = None) -> str:
     path = path or default_db_path()
+    kept = []
+    if path != ":memory:" and os.path.exists(path):
+        old = connect(path)
+        try:
+            kept = _save_usage(old)
+        finally:
+            old.close()
     if path != ":memory:":
         for suffix in ("", "-wal", "-shm", "-journal"):
             if os.path.exists(path + suffix):
                 os.remove(path + suffix)
     conn = connect(path)
     try:
-        return seed(conn)
+        cid = seed(conn)
+        _restore_usage(conn, kept)
+        return cid
     finally:
         conn.close()
 
 
 def reset_in_place(conn) -> str:
     """Used by the demo reset route: drop everything and reseed on the same connection."""
+    kept = _save_usage(conn)
     conn.execute("PRAGMA foreign_keys = OFF")
     names = [r["name"] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")]
     trig = [r["name"] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'trigger'")]
@@ -57,7 +83,9 @@ def reset_in_place(conn) -> str:
     for n in names:
         conn.execute(f"DROP TABLE IF EXISTS {n}")
     conn.execute("PRAGMA foreign_keys = ON")
-    return seed(conn)
+    cid = seed(conn)
+    _restore_usage(conn, kept)
+    return cid
 
 
 if __name__ == "__main__":

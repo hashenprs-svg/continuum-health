@@ -192,3 +192,15 @@ def test_demo_controls_refuse_users_outside_every_case(app):
     out = login(app, "u_outsider")
     assert out.post("/api/demo/clock/advance", json={"minutes": 5}).status_code == 403
     assert out.post("/api/demo/faults", json={"kind": "delivery", "key": "x", "on": True}).status_code == 403
+
+
+def test_task_titles_do_not_name_properties_hidden_from_the_viewer(app):
+    """I12: a direct contact task names the changed property; the coordinator cannot see medications."""
+    walk(app)
+    coord = login(app, "u_coord")
+    cid = coord.get("/api/cases").json()[0]["id"]
+    for path in (f"/api/cases/{cid}/tasks", "/api/worklist"):
+        r = coord.get(path)
+        assert r.status_code == 200 and "medication_given" not in r.text
+    ref = login(app, "u_referrer")
+    assert "medication_given" in ref.get(f"/api/cases/{cid}/tasks").text

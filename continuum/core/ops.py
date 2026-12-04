@@ -13,6 +13,7 @@ from .util import add_minutes, canonical, hash_obj, new_id, sha256_hex
 
 DIRECT_CONTACT_NOTICE = "Direct communication required. Use the existing escalation process."
 NOT_RECORDED = "Not recorded in CONTINUUM. Follow the existing clinical process."
+ORIGIN_LABEL_BY_NAME = {"anthropic": "Live Claude extraction", "fixture": "Recorded extraction", "rules": "Deterministic extraction"}
 UNSCOPED = "*"  # review valid in every institutional context (used by the credential example)
 
 
@@ -210,9 +211,11 @@ def propose(conn, case_id, source_id, extractors, actor):
         break
     with tx(conn):
         now = clock.now(conn)
+        degraded = "; ".join(f"{n['extractor']}: {n['detail']}" for n in notes if n["status"] == "unavailable") or None
         if cands is None:
             audit.append(conn, now, actor, "propose.degraded", case_id=case_id, object_ref=source_id, detail={"notes": [n["extractor"] for n in notes]})
-            return {"status": "degraded", "extractor": None, "candidates": [], "notes": notes,
+            return {"status": "degraded", "extractor": None, "candidates": [], "notes": notes, "origin_label": None,
+                    "degraded": degraded or "no extractor applied",
                     "message": "Extraction unavailable. Nothing was stored. Continue with manual entry."}
         stored, dropped, slots = [], 0, set()
         for cd in cands:
@@ -221,18 +224,25 @@ def propose(conn, case_id, source_id, extractors, actor):
                 dropped += 1  # I18: properties outside the vocabulary are dropped
                 continue
             res = support_check(src["content"], cd)
+            unc = cd.get("uncertainty")
+            if unc:
+                res["uncertainty"] = unc
             rev = _insert_block(conn, case_id, prop, cd.get("item", ""), cd.get("value_text", ""), cd.get("unit_text", ""),
                                 used.method, "candidate", actor, now, source_id=source_id,
                                 span=(cd.get("span_start"), cd.get("span_end")), checks=res, extractor=used.name)
-            stored.append({"rev_id": rev, "property": prop, "item": cd.get("item", ""), "passed": res["passed"]})
+            stored.append({"rev_id": rev, "property": prop, "item": cd.get("item", ""), "passed": res["passed"], "uncertainty": unc or None})
             slots.add(prop)
         _bump(conn, case_id)
         audit.append(conn, now, actor, "propose", case_id=case_id, object_ref=source_id,
                      detail={"extractor": used.name, "stored": len(stored), "dropped": dropped})
         blast = affected(conn, {"case_id": case_id, "kind": "propose", "ref": source_id, "slots": sorted(slots), "reason": "New candidates proposed"}, actor, now)
         status = "degraded" if notes and any(n["status"] == "unavailable" for n in notes) else "ok"
-        return {"status": status, "extractor": used.name, "origin": used.label, "candidates": stored, "dropped": dropped,
-                "notes": notes, "change_id": blast["change_id"]}
+        out = {"status": status, "extractor": used.name, "origin": used.label, "candidates": stored, "dropped": dropped,
+               "notes": notes, "change_id": blast["change_id"], "degraded": degraded,
+               "origin_label": getattr(used, "origin_label", None) or ORIGIN_LABEL_BY_NAME.get(used.name, used.label)}
+        if getattr(used, "last_path", None):
+            out["structured_output_path"] = used.last_path
+        return out
 
 
 def review(conn, rev_id, decision, actor, expected_version, manual_value=None, manual_unit="", confirm_meaning=False):

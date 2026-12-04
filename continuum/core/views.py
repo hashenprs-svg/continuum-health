@@ -276,13 +276,28 @@ def audit_verify(conn, case_id, user_id):
 def tasks_view(conn, case_id, user_id):
     authorise(conn, case_id, user_id, "view_case")
     out = []
+    hidden = hidden_props(conn, case_id, user_id)
     for t in conn.execute("SELECT * FROM tasks WHERE case_id = ? ORDER BY assigned_at, id", (case_id,)):
-        out.append(task_dict(t))
+        out.append(task_dict(t, hidden))
     return out
 
 
-def task_dict(t):
+RESTRICTED_TASK_TITLE = "Direct contact task about an item not visible to your role"
+
+
+def hidden_props(conn, case_id, user_id):
+    """Properties the viewer may not see now (I12, I20). Empty when everything is visible."""
+    visible, pol = viewer_visibility(conn, case_id, user_id)
+    if visible is None:
+        return set()
+    return set(pol["doc"].get("property_class", {})) - visible
+
+
+def task_dict(t, hidden=()):
     d = dict(t)
+    # A system task title can name a property. Never name one the viewer cannot see.
+    if any(prop in d["title"] for prop in hidden):
+        d["title"] = RESTRICTED_TASK_TITLE
     if t["completed_at"]:
         d["status"] = "Task completed"
     elif t["declined_at"]:
@@ -400,7 +415,7 @@ def worklist(conn, user_id):
                                                "label": f"Acknowledgement overdue: {pkg['recipient_role']} v{rel['version_no']}"})
         for t in conn.execute("SELECT * FROM tasks WHERE case_id = ? AND completed_at IS NULL ORDER BY assigned_at", (cid,)).fetchall():
             if t["owner_user_id"] == user_id or (t["owner_role"] in roles and not t["owner_user_id"]) or t["assigned_by"] == user_id:
-                out["tasks"].append(task_dict(t))
+                out["tasks"].append(task_dict(t, hidden_props(conn, cid, user_id)))
     return out
 
 
