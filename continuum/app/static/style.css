@@ -614,3 +614,25 @@ html[data-recipient] .workspace { padding-top: var(--space-6); }
   html[data-recipient] .drawer-open .drawer-bar { display: flex; justify-content: flex-end; padding: var(--space-3) var(--space-3) 0; }
 }
 @keyframes drawerIn { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+/* Wide screens: patient and action on the left, alerts on the right, so the page is not one thin strip. */
+@media (min-width: 1100px) {
+  .glance { max-width: 960px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-7); grid-template-areas: "eye cards" "who cards" "why cards" "foot cards"; grid-template-rows: auto auto auto 1fr; padding-top: var(--space-7); }
+  .gl-eyebrow { grid-area: eye; }
+  .gl-who { grid-area: who; font-size: var(--text-3xl); }
+  .gl-why { grid-area: why; font-size: var(--text-lg); }
+  .gl-cards { grid-area: cards; margin-top: 0; align-self: start; }
+  .gl-foot { grid-area: foot; align-self: start; margin-top: var(--space-6); }
+  .gl-more { align-self: flex-start; padding-left: 0; }
+  .gl-card { padding: var(--space-5); }
+  .gl-value { font-size: var(--text-lg); }
+  .wl-full { max-width: 960px; }
+}
+.gl-facts { display: none; }
+@media (min-width: 1100px) {
+  .glance { grid-template-areas: "eye cards" "who cards" "why cards" "foot cards" "facts facts"; grid-template-rows: auto auto auto 1fr auto; }
+  .gl-facts { grid-area: facts; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: var(--space-7); border-top: 1px solid var(--color-line); }
+  .gl-fact { padding: var(--space-5) var(--space-5) 0 0; }
+  .gl-fact + .gl-fact { padding-left: var(--space-5); border-left: 1px solid var(--color-line); }
+  .gl-fact dt { font-size: var(--text-sm); color: var(--color-faint); }
+  .gl-fact dd { font-size: var(--text-read); line-height: 1.45; color: var(--color-ivory); margin: var(--space-1) 0 0; }
+}

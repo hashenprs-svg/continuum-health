@@ -308,6 +308,13 @@ function changeLines(diff) {
 function glanceCard(kind, label, value, extra = "") {
   return `<div class="gl-card gl-${kind}"><span class="gl-ic">${kind === "ok" ? ICON.check : ICON.alert}</span><div><p class="gl-label">${esc(label)}</p><p class="gl-value">${value}</p>${extra}</div></div>`;
 }
+// Wide screens only: a quiet row of the practical facts a receiving team asks about next.
+function factsHtml(c) {
+  const facts = [["weight", "Weight"], ["access", "Access"], ["pending_results", "Pending results"]]
+    .filter(([k]) => inTemplate(c, k)).map(([k, l]) => [l, valOf(c, k) || "Not provided"]);
+  if (!facts.length) return "";
+  return `<dl class="gl-facts">${facts.map(([l, v]) => `<div class="gl-fact"><dt>${esc(l)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
+}
 function glanceHtml(p) {
   const c = p.content, dl = p.delivery;
   const who = [cap(valOf(c, "sex")), valOf(c, "age")].filter(Boolean).join(", ") || "Incoming patient";
@@ -330,6 +337,7 @@ function glanceHtml(p) {
     <h2 class="gl-who" id="wl-${p.rev_id}">${esc(who)}</h2>
     ${why ? `<p class="gl-why">${esc(why)}</p>` : ""}
     ${cards.length ? `<div class="gl-cards">${cards.join("")}</div>` : ""}
+    ${factsHtml(c)}
     <div class="gl-foot">${action}
       <button class="btn ghost gl-more" data-a="toggle-more" aria-expanded="${S.wlMore ? "true" : "false"}">${S.wlMore ? "Hide full details" : "Full details"}</button></div>
   </div>`;
