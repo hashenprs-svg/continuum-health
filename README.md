@@ -184,7 +184,7 @@ Presenter notes are in [docs/DEMO_RUNBOOK.md](docs/DEMO_RUNBOOK.md).
 .venv/bin/python scripts/check_text.py     # wording checks for status language
 ```
 
-At v0.3.0 the suite reports **144 passed, 1 skipped** (source: `evidence.json`, key `measured.tests`). The skipped test captures screenshots and runs only with `CONTINUUM_SCREENSHOTS=1`; browser tests skip automatically where Playwright is not installed. GitHub Actions runs the suite on every pull request.
+At v0.3.0 the suite reports **144 passed, 1 skipped** (source: `evidence.json`, key `measured.tests`). The skipped test captures screenshots and runs only with `CONTINUUM_SCREENSHOTS=1`. The 8 browser tests need Playwright and Chromium, which are not in `requirements.txt`; where they are not installed those tests skip and the suite reports 136 passed, 9 skipped. To run them locally: `.venv/bin/python -m pip install playwright==1.63.0`, then `.venv/bin/python -m playwright install chromium`. GitHub Actions installs both, runs the full suite on every pull request, and fails if the browser tests are skipped.
 
 `evidence.json` keeps measured results, mock tested results, live AI evaluation, modelled scenarios, unvalidated assumptions and known limitations under separate keys, each figure with its source. It records the tested source commit. At v0.3.0 it reports:
 

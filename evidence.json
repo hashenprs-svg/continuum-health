@@ -1,9 +1,9 @@
 {
- "generated_at": "2026-12-05T00:01:15Z",
+ "generated_at": "2026-12-05T01:56:15Z",
  "release": "3",
- "tested_source_commit": "beb573409ffad2c91ce1fb2c07c8ff9c968432c6",
+ "tested_source_commit": "27422fa187406b7f396d3da543d6486f7001cd02",
  "tree_dirty": false,
- "commit": "beb573409ffad2c91ce1fb2c07c8ff9c968432c6",
+ "commit": "27422fa187406b7f396d3da543d6486f7001cd02",
  "commit_note": "tested_source_commit is HEAD when this file was generated; every figure below was measured on that source. This file is committed afterwards, so a later commit containing only regenerated evidence (evidence.json and EVALUATION.md) is expected. tree_dirty true would mean uncommitted source changes were present at generation. This corrects the earlier provenance note, which named the commit field without stating the tree state.",
  "data": "Synthetic data only. No figure here comes from a hospital.",
  "measured": {
@@ -11,27 +11,27 @@
    "passed": 144,
    "failed": 0,
    "errors": 0,
-   "summary": "144 passed, 1 skipped in 90.46s (0:01:30)",
+   "summary": "144 passed, 1 skipped in 90.84s (0:01:30)",
    "source": "python -m continuum.eval (this invocation): python -m pytest -q tests"
   },
   "oracle": {
    "sequences": 200,
-   "mutations": 2074,
+   "mutations": 2079,
    "mismatches": 0,
    "post_check_failures": 0,
-   "skipped": 726,
+   "skipped": 721,
    "by_kind": {
-    "add_candidate": 417,
-    "policy": 215,
-    "clock": 197,
-    "template": 229,
-    "manual": 175,
-    "release": 401,
-    "expire": 178,
-    "supersede": 59,
+    "add_candidate": 415,
+    "policy": 216,
+    "clock": 198,
+    "template": 228,
+    "manual": 176,
+    "release": 404,
+    "expire": 179,
+    "supersede": 58,
     "review": 78,
-    "dispute": 71,
-    "reject": 54
+    "dispute": 72,
+    "reject": 55
    },
    "source": "python -m continuum.eval (this invocation): continuum.testing.oracle.run(sequences=200, steps=14)"
   },
@@ -75,7 +75,7 @@
   },
   "staged_demo": {
    "staged": {
-    "case_id": "case_ca0d08188e2b",
+    "case_id": "case_187217c31379",
     "extractor": "Recorded extraction",
     "candidates": 24,
     "bulk_accepted": 3,
@@ -139,18 +139,18 @@
    "operations": {
     "compile": {
      "runs": 200,
-     "median_ms": 0.54,
-     "worst_ms": 1.0
+     "median_ms": 0.45,
+     "worst_ms": 0.6
     },
     "affected": {
      "runs": 200,
-     "median_ms": 1.44,
-     "worst_ms": 1.8
+     "median_ms": 1.28,
+     "worst_ms": 2.87
     },
     "correction_end_to_end": {
      "runs": 200,
-     "median_ms": 5.0,
-     "worst_ms": 9.05
+     "median_ms": 4.47,
+     "worst_ms": 8.06
     }
    },
    "source": "python -m continuum.eval (this invocation): continuum.eval.latency(n=200)"
@@ -245,7 +245,7 @@
   "tests": {
    "passed": 43,
    "failed": 0,
-   "summary": "43 passed in 17.15s"
+   "summary": "43 passed in 9.32s"
   },
   "covered": [
    "Model discovery and selection, configured model missing from the list",

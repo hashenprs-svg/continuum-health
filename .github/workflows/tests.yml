@@ -27,8 +27,20 @@ jobs:
           cache: pip
       - name: Install pinned requirements
         run: python -m pip install -r requirements.txt
+      - name: Install Playwright and Chromium for the browser tests
+        # Kept out of requirements.txt so ./run.sh never needs a browser download to start the demo.
+        run: |
+          python -m pip install playwright==1.63.0
+          python -m playwright install --with-deps chromium
       - name: Test suite
-        run: python -m pytest -q tests
+        shell: bash
+        run: |
+          python -m pytest -q -rs tests | tee "$RUNNER_TEMP/pytest_output.txt"
+          # The browser tests skip themselves where no browser is found. In this workflow they must run.
+          if grep -Eq "Playwright is not installed|Chromium is not available" "$RUNNER_TEMP/pytest_output.txt"; then
+            echo "::error::The browser tests were skipped. They must run in this workflow."
+            exit 1
+          fi
       - name: Eight step walkthrough, offline
         run: python scripts/demo_walkthrough.py
       - name: Seven beat staged demo, offline

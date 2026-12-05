@@ -5,6 +5,12 @@ For every mutation it compares:
   B: the set whose stored head fingerprint differs from a full recompile, measured at
      the moment affected() starts (after the state change, before invalidation).
 It also checks that after each operation every head equals its full recompile.
+
+Reproducibility: the operations come from random.Random(seed + sequence), so a given seed must always
+produce the same run. Identifiers are random (util.new_id) and the engine stores package drafts in
+identifier order, so every query whose rows feed rng.choice is ordered by a key that does not depend on
+identifiers (seq for block revisions, recipient role then version for package drafts). Without that
+ordering the same seed released different drafts from run to run and the counts drifted by a few.
 """
 import copy
 import random
@@ -104,24 +110,24 @@ def _apply(conn, rng, kind, case, source):
         r = ops.propose(conn, case, source, [OneShot([_cand(rng, prop, item)])], "u_referrer")
         return _blast_of(conn, r["change_id"])
     if kind == "review":
-        rows = conn.execute("SELECT rev_id FROM block_revs WHERE case_id = ? AND state = 'candidate'", (case,)).fetchall()
+        rows = conn.execute("SELECT rev_id FROM block_revs WHERE case_id = ? AND state = 'candidate' ORDER BY seq", (case,)).fetchall()
         if not rows:
             raise CoreError("none")
         r = ops.review(conn, rng.choice(rows)["rev_id"], "accept", "u_referrer", _version(conn, case), confirm_meaning=True)
         return _blast_of(conn, r["change_id"])
     if kind == "reject":
-        rows = conn.execute("SELECT rev_id FROM block_revs WHERE case_id = ? AND state = 'candidate'", (case,)).fetchall()
+        rows = conn.execute("SELECT rev_id FROM block_revs WHERE case_id = ? AND state = 'candidate' ORDER BY seq", (case,)).fetchall()
         if not rows:
             raise CoreError("none")
         r = ops.review(conn, rng.choice(rows)["rev_id"], "reject", "u_referrer", _version(conn, case))
         return _blast_of(conn, r["change_id"])
     if kind == "dispute":
-        rows = conn.execute("SELECT rev_id FROM block_revs WHERE case_id = ? AND state = 'reviewed'", (case,)).fetchall()
+        rows = conn.execute("SELECT rev_id FROM block_revs WHERE case_id = ? AND state = 'reviewed' ORDER BY seq", (case,)).fetchall()
         if not rows:
             raise CoreError("none")
         return ops.dispute(conn, rng.choice(rows)["rev_id"], rng.choice(["u_coord", "u_retrieval", "u_receiving", "u_referrer"]), "oracle dispute")["blast"]
     if kind == "supersede":
-        rows = conn.execute("SELECT rev_id FROM block_revs WHERE case_id = ? AND state IN ('reviewed','disputed')", (case,)).fetchall()
+        rows = conn.execute("SELECT rev_id FROM block_revs WHERE case_id = ? AND state IN ('reviewed','disputed') ORDER BY seq", (case,)).fetchall()
         if not rows:
             raise CoreError("none")
         return ops.correct(conn, rng.choice(rows)["rev_id"], "u_referrer", f"corrected {rng.randint(1, 99)}", expected_version=_version(conn, case),
@@ -161,7 +167,8 @@ def _apply(conn, rng, kind, case, source):
         pol["visibility"][role] = sorted(vis)
         return ops.put_policy(conn, "transfer_policy", pol)["blast"]
     if kind == "release":
-        rows = conn.execute("SELECT pr.* FROM package_revs pr JOIN packages p ON p.id = pr.package_id WHERE p.case_id = ? AND pr.state = 'draft'", (case,)).fetchall()
+        rows = conn.execute("SELECT pr.* FROM package_revs pr JOIN packages p ON p.id = pr.package_id WHERE p.case_id = ? AND pr.state = 'draft' "
+                            "ORDER BY p.recipient_role, pr.version_no", (case,)).fetchall()
         if not rows:
             raise CoreError("none")
         r = rng.choice(rows)
