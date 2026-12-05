@@ -272,7 +272,7 @@ def test_security_headers(tmp_path, judging):
 
 
 def test_live_ai_off_for_guests_even_with_key(tmp_path, judging, monkeypatch):
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "fake-test-key-not-real")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test-not-real")
     monkeypatch.setenv("CONTINUUM_ALLOW_LIVE_AI", "1")
     app = make(tmp_path, judging)
     v = Visitor(app, staged=True)

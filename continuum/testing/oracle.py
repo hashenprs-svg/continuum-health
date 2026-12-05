@@ -20,10 +20,10 @@ from continuum.core.util import add_minutes
 PROPS = [("weight", ""), ("allergy", ""), ("observation", "hr"), ("observation", "bp"), ("medication_given", "drug_a"),
          ("next_of_kin", ""), ("access", ""), ("identity", ""), ("history", ""), ("investigations", "")]
 TEXT = ("Synthetic oracle note. weight 70 kg. allergy listed as latex. HR 90 bpm. BP 120/80 mmHg. drug_a 5 mg oral at 10:00. "
-        "next of kin Alex Example 0491 570 158. access 20 gauge cannula. identity Oracle Person. history asthma. investigations FBC collected.")
+        "next of kin Alex Example 0400 111 222. access 20 gauge cannula. identity Oracle Person. history asthma. investigations FBC collected.")
 SUPPORTED = {
     ("weight", ""): "70", ("allergy", ""): "latex", ("observation", "hr"): "90", ("observation", "bp"): "120/80",
-    ("medication_given", "drug_a"): "drug_a 5 mg oral at 10:00", ("next_of_kin", ""): "Alex Example 0491 570 158",
+    ("medication_given", "drug_a"): "drug_a 5 mg oral at 10:00", ("next_of_kin", ""): "Alex Example 0400 111 222",
     ("access", ""): "20 gauge cannula", ("identity", ""): "Oracle Person", ("history", ""): "asthma", ("investigations", ""): "FBC collected",
 }
 

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#081522">
+<meta name="description" content="Team AJAX's three-minute CONTINUUM pitch, live demonstration and judge Q&A. Synthetic-data prototype only.">
+<title>CONTINUUM Present | Judge Presentation</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="presentation.css">
+<script src="data/workspace-settings.js" defer></script>
+<script src="data/config.js" defer></script>
+<script src="presentation.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#deck">Skip to presentation</a>
+<header class="topbar">
+  <a href="index.html" class="brand" aria-label="CONTINUUM home"><img src="assets/brand.svg" width="50" height="30" alt=""><span>CONTINUUM Present<small>TEAM AJAX / 2026</small></span></a>
+  <nav aria-label="Presentation navigation"><a href="index.html">Explore CONTINUUM</a><a href="business.html">CONTINUUM Impact</a><button id="show-qa" type="button">Judge Q&A</button><button id="fullscreen" type="button" title="Toggle fullscreen (F)">Fullscreen</button></nav>
+</header>
+<main id="deck" tabindex="-1">
+  <div class="deck-caption">
+    <span class="eyebrow">Hacks of Kindness 2026 · Semi-final pitch</span>
+    <span class="notice"><span class="status-dot"></span> Synthetic data only · Non-clinical prototype</span>
+  </div>
+  <div class="frame">
+    <article class="slide slide-one" id="slide-1" aria-labelledby="slide-title-1" data-start="0" data-end="25">
+      <div class="slide-copy"><p class="act">01 / The human problem <span>0:00–0:25</span></p>
+      <h1 id="slide-title-1" tabindex="-1">Care moves.<br><em>Information doesn't.</em></h1>
+      <p class="lead">A rural doctor should not have to keep rebuilding the same story while patients need care.</p>
+      <div class="metrics">
+       <div><strong>3–5h</strong><span>credential paperwork</span></div>
+       <div><strong>2–4w</strong><span>waiting for approval</span></div>
+       <div><strong>1,000+</strong><span>protocol PDFs at one hospital</span></div>
+       <div><strong>5–8</strong><span>calls to arrange a transfer</span></div>
+      </div><p class="source">Dr Anu G's challenge-owner experience, “Nothing Stays With the Doctor.” Not national statistics; required clinical calls remain human.</p></div>
+      <div class="landscape" aria-hidden="true"><img src="assets/hospital.svg" alt=""><span>Illustrative rural setting</span></div>
+    </article>
+    <article class="slide slide-two" id="slide-2" aria-labelledby="slide-title-2" data-start="25" data-end="45" hidden>
+      <div class="slide-copy"><p class="act">02 / One shared mechanism <span>0:25–0:45</span></p>
+      <h2 id="slide-title-2" tabindex="-1">Three problems.<br><em>One shared hypothesis.</em></h2>
+      <p class="lead">Information discontinuity creates repeat collection, interpretation and communication across institutional boundaries.</p>
+      <p>CONTINUUM is an evidence-linked, context-sensitive information and accountability compiler. It assembles only the reviewed, permitted information each recipient needs and tracks what changes.</p>
+      <p class="source">Not a claim that discontinuity is the sole cause. Transfer is the working primary application; credentialling and protocols are executable shared-core examples. Peter’s corpus research: 628 public WACHS PDFs, only 81 with outlines; correct document ≠ correct passage. Full retrieval is proposed.</p></div>
+      <div class="mechanism" role="img" aria-label="Credentialling, hospital protocols and patient transfers connect to the same evidence-linked compiler.">
+        <div class="pipeline"><span>Credentials</span><span>Protocols</span><span>Transfers</span></div>
+        <svg viewBox="0 0 440 125" aria-hidden="true"><path d="M71 0V26Q71 60 120 60H220V125M220 0V125M369 0V26Q369 60 320 60H220" stroke="#d3b37a" stroke-width="1.8" fill="none"/><g fill="#f4d7a0"><circle cx="220" cy="60" r="5"/><circle cx="71" cy="14" r="3"/><circle cx="369" cy="14" r="3"/></g></svg>
+        <div class="core"><small>ONE CORE</small><strong>Evidence · Context<br>· Accountability</strong></div>
+        <div class="three-notes"><span>AI proposes</span><span>Engine calculates</span><span>Human decides</span></div>
+      </div>
+    </article>
+    <article class="slide slide-demo" id="slide-3" aria-labelledby="slide-title-3" data-start="45" data-end="135" hidden>
+      <div class="slide-copy"><p class="act">03 / Live implementation <span>0:45–2:15</span></p>
+      <h2 id="slide-title-3" tabindex="-1">One correction.<br><em>Only where it matters.</em></h2>
+      <p class="lead">Open CONTINUUM Workspace in a separate tab. Demonstrate capture once, role-specific reuse and targeted corrections. Return after 90 seconds.</p>
+      <a class="primary" id="app-link" aria-disabled="true" target="_blank" rel="noopener noreferrer">Launch Workspace <span aria-hidden="true">↗</span></a>
+      <p class="source" id="app-address">Workspace configuration loading…</p>
+      <button type="button" class="plain" id="open-demo-notes">View demo runbook / fallback</button>
+      <p class="source">Illustration only. This slide does not modify the app or its records.</p></div>
+      <div class="demo-graph" role="img" aria-label="A corrected record affects retrieval and receiving package versions; coordinator retains version 1 and its acknowledgement.">
+      <div class="correction"><span>Reviewed correction</span><strong>Source changed</strong></div>
+      <svg viewBox="0 0 450 90" aria-hidden="true"><path d="M225 0V29H74V90" fill="none" stroke="#749a96" stroke-width="2" stroke-dasharray="5 6"/><path d="M225 0V90M225 29H375V90" fill="none" stroke="#e3b56f" stroke-width="2.5"/><circle cx="225" cy="29" r="5" fill="#e3b56f"/></svg>
+      <div class="recipients"><div class="unchanged"><span>Coordinator</span><strong>v1</strong><small>Acknowledgement<br>preserved</small></div><div class="changed"><span>Retrieval</span><strong>v2</strong><small>Outstanding</small></div><div class="changed"><span>Receiving</span><strong>v2</strong><small>Acknowledged</small></div></div>
+      <p class="graph-foot">Direct clinical communication remains required. Peter’s analysed WACHS workflow: zero substantive doctor calls eligible for replacement.</p></div>
+    </article>
+    <article class="slide slide-business" id="slide-4" aria-labelledby="slide-title-4" data-start="135" data-end="160" hidden>
+      <div class="slide-copy"><p class="act">04 / The business of kindness <span>2:15–2:40</span></p>
+      <h2 id="slide-title-4" tabindex="-1">Shared infrastructure.<br><em>Shared responsibility.</em></h2>
+      <p class="lead">A health-service network funds a transfer corridor. Rural facilities participate without a separate point-of-care fee.</p>
+      <div class="metrics business-metrics"><div><strong>A$24k</strong><span>annual corridor licence</span></div><div><strong>A$10k</strong><span>implementation hypothesis</span></div></div>
+      <p class="source">Proposed pricing, not validated demand or call-removal savings.  No patient charges or data monetisation. Base case remains loss-making through year three. A$100k proposed six-month validation programme.</p>
+      <a href="business.html" class="plain">Explore business model and sensitivity ↗</a></div>
+      <div class="corridor" role="img" aria-label="An institutional sponsor supports a rural hospital, retrieval service, and receiving hospital.">
+        <div class="network-node sponsor"><small>INSTITUTIONAL BUYER</small><strong>Regional sponsor</strong></div>
+        <svg viewBox="0 0 440 110" aria-hidden="true"><path d="M220 0V46H70V110M220 46V110M220 46H370V110" stroke="#d5b578" stroke-width="2" fill="none"/><circle cx="220" cy="46" r="5" fill="#d5b578"/></svg>
+        <div class="network-roles"><span>Rural hospital</span><span>Retrieval</span><span>Receiving hospital</span></div>
+        <p class="graph-foot">Free synthetic evaluation → approved feasibility → funded pilot if evidence supports it.</p>
+      </div>
+    </article>
+    <article class="slide slide-close" id="slide-5" aria-labelledby="slide-title-5" data-start="160" data-end="180" hidden>
+      <div class="slide-copy"><p class="act">05 / Evidence and invitation <span>2:40–3:00</span></p>
+      <h2 id="slide-title-5" tabindex="-1">Information should follow care,<br><em>not interrupt it.</em></h2>
+      <p class="lead">We have built a tested synthetic prototype. Now we need to validate the workflow with the people who do the work.</p>
+      <div class="metrics evidence-metrics"><div><strong>89</strong><span>automated tests passed</span></div><div><strong>2,077</strong><span>executed mutations</span></div><div><strong>0</strong><span>observed oracle mismatches</span></div></div>
+      <p class="source">Reported Claude evidence, 200 sequences, 723 skipped attempts. Evidence records predecessor commit d531444; rc af14272 contains the report. No clinical validation or observed hospital time savings.</p>
+      <p class="closing-signature">CONTINUUM <span> / </span> TEAM AJAX <span> / </span> HACKS OF KINDNESS 2026</p></div>
+      <div class="continuity" aria-hidden="true"><svg viewBox="0 0 480 350"><defs><radialGradient id="halo"><stop stop-color="#d5b578" stop-opacity=".2"/><stop offset="1" stop-color="#d5b578" stop-opacity="0"/></radialGradient></defs><circle cx="240" cy="170" r="172" fill="url(#halo)"/><g fill="none" stroke="#baaa85" opacity=".5"><ellipse cx="240" cy="170" rx="200" ry="83" transform="rotate(-22 240 170)"/><ellipse cx="240" cy="170" rx="200" ry="83" transform="rotate(22 240 170)"/><circle cx="240" cy="170" r="109"/></g><path d="M90 170c0-82 82-82 150 0s150 82 150 0-82-82-150 0S90 252 90 170Z" fill="none" stroke="#efd7a0" stroke-width="4"/><g fill="#f6e2bd"><circle cx="90" cy="170" r="7"/><circle cx="240" cy="170" r="7"/><circle cx="390" cy="170" r="7"/></g></svg></div>
+    </article>
+  </div>
+  <div class="deck-controls">
+    <div class="slide-nav"><button type="button" id="prev" aria-label="Previous slide">←</button><span id="slide-count" aria-live="polite">01 / 05</span><button type="button" id="next" aria-label="Next slide">→</button></div>
+    <div class="timer"><button type="button" id="timer-toggle">Start pitch</button><output id="timer-clock" aria-label="Elapsed pitch time" aria-live="off">0:00 / 3:00</output><button type="button" id="timer-reset" aria-label="Reset pitch timer" title="Reset timer">↻</button><div class="progress" id="progress" role="progressbar" aria-label="Pitch progress" aria-valuemin="0" aria-valuemax="180" aria-valuenow="0"><i></i></div></div>
+    <button type="button" id="show-settings">Presenter setup</button>
+  </div>
+  <p class="keys">Keyboard: ← / → next or previous · Home / End · F fullscreen. The timer never auto-advances slides.</p>
+</main>
+<section id="qa" class="support-section" hidden aria-labelledby="qa-heading">
+  <div class="support-header"><div><p class="eyebrow">4–5 minute interrogation</p><h2 id="qa-heading" tabindex="-1">Judge questions</h2></div><button type="button" class="primary" id="back-deck">Return to pitch</button></div>
+  <p>Fifteen concise, evidence-bounded answers. Use the rubric below to direct the discussion.</p>
+  <div class="qa-grid">
+    <details><summary>What is actually new?</summary><p>Our proposed distinction is one evidence-linked, context-sensitive compiler that retains dependencies and version acknowledgements across workflows. In the synthetic correction experiment it reissued two packages while the unrelated coordinator retained its acknowledgement. We have not conducted a patent search or exhaustive competitor capability test.</p></details>
+    <details><summary>Why isn't this another AI scribe?</summary><p>A scribe helps capture the story. CONTINUUM addresses what happens afterwards: permissions, reviewed source relationships, recipient-specific requirements, revision tracking and selective correction. Capture is the start, not the invention.</p></details>
+    <details><summary>Does it reduce work or transfer work?</summary><p>Unknown in practice. The model uses 12 hypothetical doctor minutes recovered through non-call documentation, reuse and correction work and 5 extra coordinator minutes per transfer, not observed durations. At the assumed rates that is A$25 net capacity value per transfer. A controlled evaluation must measure all staff time, duplicates and missed requirements. Mandatory clinical calls remain.</p></details>
+    <details><summary>What did Peter discover about local protocols?</summary><p>Peter reports 628 public WACHS PDFs, 6,157 pages, 213 MB, and only 81 documents with outlines. Regional documents can contain different hospital requirements; a heading and its passage can cross pages. Proposed passage-level blocks preserve the full governing context, source location, version and review metadata, site applicability and uncertainty. The full retrieval system is a proposed extension, not independently demonstrated. Public copies may be uncontrolled and incomplete: say “could not verify in the public collection” and refer to the authorised source. No PDFs or renders are hosted. Proposed counterbalanced trials use fixed answer keys, one finish line against the public index, counts of correct/wrong-site/wrong/gave-up and median time; system latency is separate.</p></details>
+    <details><summary>Can voice agents replace doctor calls?</summary><p>Not in Peter's analysed WACHS workflow: zero substantive doctor calls eligible. Clinical accountability and clinical determination are always human. Only information-only exchange may qualify under a validated local call map; minor logistics are distinct. Voice agents, spoken capture, photographs, clinical pre-flight rules and nursing form generation are proposed extensions. Proposed evaluation: non-builder field answer keys, frozen safety probes, matched role-play with equal completion and all-staff workload counts, no hold time or inferred real savings. Capture once, compile by role and target corrections without eliminating mandatory calls.</p></details>
+    <details><summary>Why are clinical approvals still required?</summary><p>Finding words in a source does not prove their meaning, timing or clinical truth. The candidate must be reviewed one by one for clinical and identity information. The latest run recorded 20 individual confirmations and 3 allowlisted low-risk administrative accepts in its full walkthrough.</p></details>
+    <details><summary>What happens when information is incorrect?</summary><p>An authorised correction or dispute makes affected versions stale, keeps historical values visible with warnings, and creates affected successor drafts or follow-up requirements. Clinical replacements need review and release. Direct communication remains mandatory; the system cannot undo care already delivered.</p></details>
+    <details><summary>Who follows up unacknowledged corrections?</summary><p>In the synthetic workflow, a named policy creates an administrative follow-up task for the coordinator when retrieval acknowledgement becomes overdue. Task acceptance is separate; responsibility is not silently reassigned. Roles and real deadlines still need challenge-owner validation.</p></details>
+    <details><summary>Why would hospitals pay?</summary><p>Only if total measured corridor value justifies it. The proposed shared licence is A$24k/year plus A$10k implementation, funded institutionally. With the illustrative A$25 per transfer net time value, 80 monthly transfers cover subscription alone, or 92 with setup amortised over 36 months, before local costs.</p></details>
+    <details><summary>Who funds initial validation?</summary><p>A proposed A$100k six-month programme could seek a health-service feasibility agreement, a suitable research partner or eligible grant routes. Nothing is secured. The prototype is offered free for synthetic evaluation; ownership, licensing and partner permission remain open.</p></details>
+    <details><summary>What existing systems already do this?</summary><p>ARV already coordinates retrieval; Queensland AIR, Alcidion Miya Flow and TeleTracking address transfer or flow, Medtasker addresses clinical tasking, and Eolas/Cgov address local knowledge or credentials. These are public feature descriptions in the team strategy, not vendor trials. We intend to complement rather than replace them.</p></details>
+    <details><summary>How would hospitals adopt it?</summary><p>First validate workflows and role ownership, then run controlled synthetic scenarios. Establish governance, privacy and regulatory requirements before any approved institutional pilot. Use Peter’s proposed passage retrieval trials, capture accuracy, frozen automation-safety probes and matched staff-effort scenarios. Measure net value, test interoperability and incident response, then expand only if supported by evidence.</p></details>
+    <details><summary>Is this clinically validated?</summary><p>No. It is a synthetic, non-clinical prototype. There are no real hospital measurements or validated clinical templates. It has no production authentication; approved hosting, governance, privacy, intended-purpose review, security evaluation and other deployment requirements are future gates.</p></details>
+    <details><summary>What has actually been implemented?</summary><p>The transfer application demonstrates capture, review, role-specific compile, release, permissions, version acknowledgement, correction/dispute, selective invalidation, follow-up, receipts and audit. Credential and protocol scripts reuse the same core; they are not additional full browser products. Peter’s full WACHS corpus retrieval and transfer extensions are proposed, not part of the qualified application. Reported results: 89 tests passed, 8 walkthrough steps and 7 demo beats passed.</p></details>
+    <details><summary>Where is the AI?</summary><p>Extraction proposes typed candidate information from source text. The prototype supports recorded extraction and rules offline; a gated live Anthropic extractor was tested using mocked HTTP. The supplied evaluation made zero live AI calls. Deterministic rules and authorised human review govern the rest.</p></details>
+  </div>
+  <div class="rubric">
+    <h3>Rubric-aligned evidence <small>50 points · Not predicted scores</small></h3>
+    <div class="rubric-grid">
+      <div><b>05</b><strong>Innovation</strong><p>Shared core and selective, version-specific invalidation.</p></div>
+      <div><b>10</b><strong>Usefulness</strong><p>One capture, three role packages, gap listed once; measure staff workload next.</p></div>
+      <div><b>10</b><strong>Viability</strong><p>Offline recorded extraction and local reproducibility; procurement and governance gates.</p></div>
+      <div><b>10</b><strong>Technical</strong><p>89 tests; 2,077 mutations with zero observed mismatches; seven demo beats.</p></div>
+      <div><b>10</b><strong>Business</strong><p>Institutional corridor buyer; sensitivity and honest loss-making base forecast.</p></div>
+      <div><b>05</b><strong>Sustainability</strong><p>Shared rural access, maintenance funding, no patient charges or record monetisation.</p></div>
+    </div>
+  </div>
+  <p class="source">Sources: CONTINUUM Business Model and Strategy, pp. 2–14; Team Proposal; Claude release evidence.json and DEMO_RUNBOOK_1.md; project CHALLENGE.md, BUSINESS_EVIDENCE.md and ASSUMPTIONS.md. Peter, Team AJAX: Problem 2 Build Blueprint v2.1 §§1–2, 7; Problem 3 Build Blueprint v3.1 §§1–2, 8 (reported corpus analysis and proposed evaluation, not benchmark results). Original score card recovered through supplied strategy/directive.</p>
+</section>
+<dialog id="settings" aria-labelledby="settings-title">
+  <div class="dialog-head"><h2 id="settings-title">Presenter setup</h2><button type="button" data-close aria-label="Close presenter setup">✕</button></div>
+  <form id="settings-form">
+   <label for="app-url">CONTINUUM Workspace URL</label>
+   <input type="url" id="app-url" readonly>
+   <p class="source">This address is set by the operator in the shared runtime configuration. The website never probes or modifies the Workspace.</p>
+   <p id="url-error" class="error" role="alert"></p>
+   <div class="dialog-actions"><button type="submit" class="primary">Close</button><button type="button" id="default-url">Refresh configured address</button></div>
+  </form>
+  <hr>
+  <h3>Rehearsal checklist</h3>
+  <ol><li>Start the extracted Claude af14272 application from its own directory with <code>./run.sh</code>.</li><li>Stage the case using the runbook. Sign in as the referrer.</li><li>Open the application link in a separate tab before presenting.</li><li>Return to slide one, reset the timer, and start the pitch when ready.</li></ol>
+  <button type="button" id="setup-demo-notes" class="plain">Open 90-second runbook</button>
+</dialog>
+<dialog id="demo-notes" aria-labelledby="demo-title">
+  <div class="dialog-head"><h2 id="demo-title">90-second live demo</h2><button type="button" data-close aria-label="Close runbook">✕</button></div>
+  <p class="notice">Synthetic data only. Run commands in the separate Claude application directory, never in the storytelling website.</p>
+  <h3>Before the pitch</h3>
+  <pre><code>./run.sh
+.venv/bin/python scripts/demo_stage.py http://127.0.0.1:8000</code></pre>
+  <p>Staging resets the synthetic demo. Sign in as Dr Mira Castellan (referrer).</p>
+  <ol class="runbook">
+   <li><b>0–12 s</b><span>Capture and review → confirm Observation (hr) individually. “Source support is not the right meaning.”</span></li>
+   <li><b>12–25 s</b><span>Packages and release → show missing allergy once; Capture and review → Enter manual value for held allergy. Enter the synthetic runbook value <code>Penicillin, rash, reported by patient</code>.</span></li>
+   <li><b>25–37 s</b><span>Packages and release → Release ticked drafts. Three packages become available in worklists.</span></li>
+   <li><b>37–45 s</b><span>Header → Demo: recipients open and acknowledge. Exact v1 acknowledged as recipients via audit-marked demo controls.</span></li>
+   <li><b>45–58 s</b><span>Capture and review → Correct ondansetron quantity from 4 mg to 8 mg, Submit as reviewed. Record correction only, not a medication instruction.</span></li>
+   <li><b>58–72 s</b><span>Blast radius → retrieval and receiving stale; coordinator unchanged with acknowledgement preserved. Direct communication required.</span></li>
+   <li><b>72–90 s</b><span>Release the two v2 drafts → Demo: acknowledge, skip retrieval → optionally advance clock 20 minutes. Retrieval outstanding or overdue. Clinical acceptance not recorded.</span></li>
+  </ol>
+  <h3>Offline / browser fallback</h3>
+  <p>Recorded extraction and rule extraction run without network or API keys. If the browser is unavailable, run this from the application directory and narrate its output; then return to the deck's clearly labelled illustration.</p>
+  <pre><code>.venv/bin/python scripts/demo_walkthrough.py</code></pre>
+  <p>For a full pre-show rehearsal through the HTTP API:</p>
+  <pre><code>.venv/bin/python scripts/demo_stage.py http://127.0.0.1:8000 beats</code></pre>
+  <p>Stage again before the pitch. Do not describe fallback narration as a live application demonstration.</p>
+  <p class="source">Source: DEMO_RUNBOOK_1.md, 05 Dec 2026; newer staged workflow supersedes the earlier operator guide.</p>
+</dialog>
+<footer><span>CONTINUUM Present / Team AJAX · Presentation only</span><span>No real patient data. No clinical use.</span></footer>
+</body>
+</html>

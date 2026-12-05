@@ -1,7 +1,7 @@
 {
  "_note": "Recorded extraction for synthetic fixtures. Includes deliberately unsupported candidates. Rebuilt by scripts/build_fixtures.py.",
  "by_sha256": {
-  "2a4afa7987d83780ed18225b8aa76c0a69394ff4a706463dbd66ae84637ad4f2": {
+  "f74388fc68ec9836253ac9f2a15a0a99b2dc6318eb8c54703900f9db247e17c4": {
    "fixture": "summary.txt",
    "candidates": [
     {
@@ -187,11 +187,11 @@
     {
      "property": "next_of_kin",
      "item": "",
-     "value_text": "Sam Sample, partner, phone 0491 570 006",
+     "value_text": "Sam Sample, partner, phone 0400 000 123",
      "unit_text": "",
      "span_start": 863,
      "span_end": 902,
-     "quote": "Sam Sample, partner, phone 0491 570 006"
+     "quote": "Sam Sample, partner, phone 0400 000 123"
     },
     {
      "property": "referrer_contact",

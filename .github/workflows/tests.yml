@@ -38,4 +38,10 @@ jobs:
           python examples/credential_demo.py
           python examples/protocol_demo.py
       - name: Status wording and text checks
-        run: python scripts/check_text.py
+        run: python scripts/check_snapshot_text.py
+      - name: Storytelling regression
+        run: |
+          cd website
+          python3 -B tools/build_public.py
+          for f in tests/*.cjs; do node "$f"; done
+          for f in tests/*.py; do python3 -B "$f"; done

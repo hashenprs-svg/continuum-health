@@ -1,0 +1,16 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const els=new Map(),slots=[];
+const make=()=>({textContent:'',style:{setProperty(){}},classList:{toggle(){},add(){}},setAttribute(){},append(){},querySelector(k){if(!this[k])this[k]=make();return this[k]},getContext(){return null},getBoundingClientRect(){return {top:0,bottom:1}},clientWidth:500,clientHeight:500});
+const el=id=>{if(!els.has(id))els.set(id,make());return els.get(id)};
+slots.push(make(),make());
+const document={getElementById:el,documentElement:{classList:{add(){}},scrollHeight:2000},querySelectorAll:s=>s==='.allergy-slot'?slots:[],createElement:make};
+const context={document,window:{CONTINUUM_CONFIG:{mode:'local',url:'http://127.0.0.1:8000/'},CONTINUUM_EVIDENCE:JSON.parse(fs.readFileSync('data/evidence.json'))},matchMedia:()=>({matches:true,addEventListener(){}}),addEventListener(){},requestAnimationFrame:()=>1,innerHeight:900,scrollY:0,devicePixelRatio:1,console};
+vm.createContext(context);vm.runInContext(fs.readFileSync('main.js','utf8'),context);
+assert.equal(el('pkg0').querySelector('strong').textContent,'v1');
+el('correct').onclick();assert.equal(el('pkg0').className,'ack');assert.equal(el('pkg1').className,'stale');assert.equal(el('pkg2').className,'stale');
+el('correct').onclick();assert.equal(el('pkg1').querySelector('strong').textContent,'v2');assert.equal(el('pkg2').className,'pending');
+el('correct').onclick();assert.equal(el('pkg2').className,'ack');assert.equal(el('pkg1').className,'stale');assert.match(el('blast-status').textContent,/overdue/);
+el('blast-reset').onclick();assert.equal(el('pkg1').querySelector('strong').textContent,'v1');
+el('supply').onclick();assert.equal(el('supply').disabled,true);assert.match(el('missing-counter').textContent,/0 illustrated gaps/);assert.match(slots[0].textContent,/reviewed value/);
+el('missing-reset').onclick();assert.equal(el('supply').disabled,false);assert.match(slots[1].textContent,/missing/);
+console.log('PASS: missing item / reset and 4-stage selective correction with preserved coordinator version, receiving acknowledgement and retrieval overdue');

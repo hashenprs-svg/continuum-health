@@ -29,7 +29,7 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import demo_stage  # noqa: E402
 import live_eval  # noqa: E402
 
-KEY = "fake-test-SECRET-abcdef123456"
+KEY = "sk-ant-test-SECRET-abcdef123456"
 LIVE_ENV = {"ANTHROPIC_API_KEY": KEY, "CONTINUUM_ALLOW_LIVE_AI": "1"}
 MODELS = {"data": [{"id": "claude-opus-5-5"}, {"id": "claude-sonnet-5-5"}, {"id": "claude-haiku-5-5"}, {"id": "claude-haiku-4-5"}], "has_more": False}
 

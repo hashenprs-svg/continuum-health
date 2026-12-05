@@ -58,7 +58,7 @@ else
   exit 1
 fi
 
-# Optional live Claude key from the macOS Keychain (see docs/LIVE_AI_SETUP.md). Read only when
+# Optional live Claude key from the macOS Keychain (see LIVE_AI_SETUP.md). Read only when
 # ANTHROPIC_API_KEY is unset; silently skipped when absent or not on macOS. Never printed.
 # Live use still needs CONTINUUM_ALLOW_LIVE_AI=1.
 if [ -z "${ANTHROPIC_API_KEY:-}" ] && [ "$(uname -s)" = "Darwin" ] && command -v security >/dev/null 2>&1; then

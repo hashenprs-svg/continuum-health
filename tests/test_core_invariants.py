@@ -325,7 +325,7 @@ def test_audit_holds_identifiers_not_clinical_text(env):
     conn, cid = env
     prepare_complete(conn, cid)
     blob = " ".join(r["detail_json"] for r in conn.execute("SELECT detail_json FROM audit"))
-    for phrase in ("appendicitis", "ondansetron 4 mg", "Penicillin", "0491 570 006", "Jordan Sample"):
+    for phrase in ("appendicitis", "ondansetron 4 mg", "Penicillin", "0400 000 123", "Jordan Sample"):
         assert phrase not in blob
 
 
@@ -363,7 +363,7 @@ def test_auto_release_only_for_allowlisted_admin_fields(env):
     conn, cid = env
     _ready(conn, cid)
     nok = block(conn, cid, "next_of_kin")
-    out = ops.correct(conn, nok["rev_id"], "u_referrer", "Sam Sample, partner, phone 0491 570 156", "", version(conn, cid), True)
+    out = ops.correct(conn, nok["rev_id"], "u_referrer", "Sam Sample, partner, phone 0400 000 132", "", version(conn, cid), True)
     rel = {a["recipient_role"]: a.get("auto_released") for a in out["blast"]["affected"]}
     assert set(rel) == {"coordinator", "receiving"}
     for r in rel.values():
@@ -383,7 +383,7 @@ def test_auto_release_waits_for_admin_field_not_on_allowlist(env):
     ops.put_policy(conn, "transfer_policy", pol)
     _ready(conn, cid)
     nok = block(conn, cid, "next_of_kin")
-    out = ops.correct(conn, nok["rev_id"], "u_referrer", "Sam Sample, partner, phone 0491 570 156", "", version(conn, cid), True)
+    out = ops.correct(conn, nok["rev_id"], "u_referrer", "Sam Sample, partner, phone 0400 000 132", "", version(conn, cid), True)
     assert out["blast"]["auto_released"] == []
     assert draft(conn, cid, "coordinator") is not None
 

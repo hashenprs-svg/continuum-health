@@ -49,7 +49,7 @@ def summary_set(t):
         cand(t, "access", "", "18 gauge cannula left antecubital fossa", "", "18 gauge cannula left antecubital fossa"),
         cand(t, "investigations", "", "FBC and UEC collected, bedside ultrasound inconclusive", "", "FBC and UEC collected, bedside ultrasound inconclusive"),
         cand(t, "pending_results", "", "CRP and lipase pending", "", "CRP and lipase pending"),
-        cand(t, "next_of_kin", "", "Sam Sample, partner, phone 0491 570 006", "", "Sam Sample, partner, phone 0491 570 006"),
+        cand(t, "next_of_kin", "", "Sam Sample, partner, phone 0400 000 123", "", "Sam Sample, partner, phone 0400 000 123"),
         cand(t, "referrer_contact", "", "Dr Mira Castellan, 03 5550 0142", "", "Dr Mira Castellan, 03 5550 0142"),
         cand(t, "documents_sent", "", "referral letter and observation chart", "", "referral letter and observation chart"),
     ]

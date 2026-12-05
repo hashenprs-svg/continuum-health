@@ -49,7 +49,7 @@ If the second acknowledge button is not visible, the one line equivalent is: `cu
 | 4 | Referrer: Reviewed information, "Correct" on ondansetron, change 4 mg to 8 mg, keep "Submit as reviewed". The Blast radius tab opens | "Only retrieval and receiving go stale, with a direct communication notice. The coordinator keeps its acknowledgement because nothing it holds changed." |
 | 5 | Referrer: release the two drafts. Receiving: "Acknowledge version 2". Retrieval: do nothing | "Version 2 goes only to the affected teams. Receiving has confirmed it; retrieval has not." |
 | 6 | Left rail: "Demo: advance clock 20 min" | "Retrieval's acknowledgement is now overdue on the referrer and coordinator screens, and a follow up task appears for the coordinator. Nothing is reassigned." |
-| 7 | Referrer: "Correct" next of kin phone (0491 570 006 to 0491 570 156) | "An allowlisted administrative field: only the two packages that hold it are reissued automatically, and the policy is named as the actor." |
+| 7 | Referrer: "Correct" next of kin phone (0400 000 123 to 0400 000 132) | "An allowlisted administrative field: only the two packages that hold it are reissued automatically, and the policy is named as the actor." |
 | 8 | Any role: Receipt on a package; Referrer: Receipt and audit, "Load audit", "Verify hash chain" | "Every value has lineage back to its source words or to a named person. Clinical acceptance still reads: not recorded in CONTINUUM." |
 
 ## Offline fallback

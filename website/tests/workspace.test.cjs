@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict'),fs=require('fs'),vm=require('vm');
+const {resolve,guestURL}=require('../data/config.js');
+const local={protocol:'http:',hostname:'127.0.0.1'},external={protocol:'https:',hostname:'abc.trycloudflare.com'},file={protocol:'file:',hostname:''};
+assert.equal(resolve({mode:'auto'},local).url,'http://127.0.0.1:8000/');
+assert.equal(resolve({mode:'auto'},file).url,'http://127.0.0.1:8000/');
+assert.equal(resolve({mode:'auto'},external).url,null);
+assert.equal(resolve({mode:'remote'},local).url,null);
+assert.equal(resolve({mode:'remote',guestUrl:'https://guest.example.com/'},local).url,'https://guest.example.com/');
+for(const url of ['http://guest.example.com','http://127.0.0.1:8000','https://127.0.0.1','https://10.0.0.1','https://localhost','https://host.internal','https://[::1]','https://user:pass@guest.example.com','https://guest.example.com/?token=secret','javascript:alert(1)'])assert.equal(guestURL(url),null,url);
+const ctx={window:{location:local},URL};vm.createContext(ctx);
+vm.runInContext(fs.readFileSync('../CONTINUUM-public/data/workspace-settings.js','utf8'),ctx);
+vm.runInContext(fs.readFileSync('../CONTINUUM-public/data/config.js','utf8'),ctx);
+assert.equal(ctx.window.CONTINUUM_CONFIG.mode,'remote');assert.equal(ctx.window.CONTINUUM_CONFIG.url,null);
+console.log('PASS: local and remote routing, unconfigured guest fail-closed, private/credential URL rejection, actual public configuration');

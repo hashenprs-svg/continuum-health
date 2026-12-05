@@ -150,7 +150,7 @@ def run(make_client, out=print):
     # Step 7
     blocks = j(ref.get(f"/api/cases/{case_id}/blocks"))
     nok = [b for b in blocks if b["property"] == "next_of_kin" and b["state"] == "reviewed"][0]
-    corr2 = j(ref.post(f"/api/blocks/{nok['rev_id']}/correct", json={"value_text": "Sam Sample, partner, phone 0491 570 156", "expected_version": ver(), "submit_reviewed": True}))
+    corr2 = j(ref.post(f"/api/blocks/{nok['rev_id']}/correct", json={"value_text": "Sam Sample, partner, phone 0400 000 132", "expected_version": ver(), "submit_reviewed": True}))
     blast2 = j(ref.get(f"/api/cases/{case_id}/blast", params={"change": corr2["change_id"]}))
     aff2 = sorted(a["recipient_role"] for a in blast2["affected"])
     actors = sorted({a["auto_released"]["actor"] for a in blast2["affected"] if a.get("auto_released")})

@@ -19,7 +19,7 @@ COORD = {
     "destination": [("", "Yarra Bend University Hospital", "")],
     "reason_for_transfer": [("", "needs surgical review not available locally", "")],
     "referrer_contact": [("", "Dr Mira Castellan, 03 5550 0142", "")],
-    "next_of_kin": [("", "Sam Sample, partner, phone 0491 570 006", "")],
+    "next_of_kin": [("", "Sam Sample, partner, phone 0400 000 123", "")],
     "infection_precautions": [],
     "documents_sent": [("", "referral letter and observation chart", "")],
 }
@@ -177,7 +177,7 @@ def test_expected_demo_correction_next_of_kin(env):
     prepare_complete(conn, cid)
     release_all(conn, cid)
     out = ops.correct(conn, block(conn, cid, "next_of_kin")["rev_id"], "u_referrer",
-                      "Sam Sample, partner, phone 0491 570 156", "", version(conn, cid), True)
+                      "Sam Sample, partner, phone 0400 000 132", "", version(conn, cid), True)
     b = out["blast"]
     assert sorted(a["recipient_role"] for a in b["affected"]) == ["coordinator", "receiving"]
     assert [u["recipient_role"] for u in b["unaffected"]] == ["retrieval"]
@@ -185,5 +185,5 @@ def test_expected_demo_correction_next_of_kin(env):
     for role in ("coordinator", "receiving"):
         r = released(conn, cid, role)
         assert (r["version_no"], r["released_by"]) == (2, "policy:transfer_policy:2")
-        assert project(r)["next_of_kin"] == [("", "Sam Sample, partner, phone 0491 570 156", "")]
+        assert project(r)["next_of_kin"] == [("", "Sam Sample, partner, phone 0400 000 132", "")]
     assert released(conn, cid, "retrieval")["version_no"] == 1

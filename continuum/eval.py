@@ -116,7 +116,7 @@ def commit():
 def tree_dirty():
     """True if tracked files differ from HEAD at generation time (evidence.json and EVALUATION.md excluded)."""
     p = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=ROOT, capture_output=True, text=True)
-    lines = [l for l in p.stdout.splitlines() if l[3:] not in ("evidence.json", "docs/EVALUATION.md", "screenshots/rehearsal.json")]
+    lines = [l for l in p.stdout.splitlines() if l[3:] not in ("evidence.json", "EVALUATION.md")]
     return bool(lines) if p.returncode == 0 else None
 
 
@@ -152,7 +152,7 @@ def live_ai_evaluation():
         return dict(res, source="data/live_eval_result.json written by scripts/live_eval.py (founder run with a real key)")
     except (OSError, ValueError):
         return {"status": "not run", "detail": "No live evaluation result is present. Live integration is not claimed; see mock_tested.",
-                "how_to_run": "docs/LIVE_AI_SETUP.md"}
+                "how_to_run": "LIVE_AI_SETUP.md"}
 
 
 def intelligence_tests():
@@ -265,7 +265,7 @@ def evidence(tests, ost, lat, counts, lines, stage_res, adv, mod, machine):
     return ev
 
 
-def write(md_path=os.path.join(ROOT, "docs", "EVALUATION.md")):
+def write(md_path=os.path.join(ROOT, "EVALUATION.md")):
     t0 = time.time()
     from continuum.testing import oracle
     ost, _ = oracle.run(sequences=200, steps=14)

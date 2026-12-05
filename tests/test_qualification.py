@@ -136,7 +136,7 @@ def test_correction_body_cannot_redirect_property_over_http(tmp_path):
     cid = c.get("/api/cases").json()[0]["id"]
     nok = [b for b in c.get(f"/api/cases/{cid}/blocks").json() if b["property"] == "next_of_kin" and b["state"] == "reviewed"][0]
     v = c.get(f"/api/cases/{cid}").json()["version"]
-    r = c.post(f"/api/blocks/{nok['rev_id']}/correct", json={"value_text": "Sam Sample, partner, phone 0491 570 157", "expected_version": v,
+    r = c.post(f"/api/blocks/{nok['rev_id']}/correct", json={"value_text": "Sam Sample, partner, phone 0400 000 999", "expected_version": v,
                                                           "submit_reviewed": True, "property": "medication_given", "item": "ondansetron"})
     assert r.status_code == 200
     new = [b for b in c.get(f"/api/cases/{cid}/blocks").json() if b["rev_id"] == r.json()["new_rev_id"]][0]
@@ -148,7 +148,7 @@ def test_auto_release_waits_when_clinical_correction_pending_on_same_package(env
     _ready(conn, cid)
     old_recv = released(conn, cid, "receiving")
     ops.correct(conn, block(conn, cid, "medication_given", "ondansetron")["rev_id"], "u_referrer", "ondansetron 8 mg IV at 09:25", "", version(conn, cid), True)
-    out = ops.correct(conn, block(conn, cid, "next_of_kin")["rev_id"], "u_referrer", "Sam Sample, partner, phone 0491 570 156", "", version(conn, cid), True)
+    out = ops.correct(conn, block(conn, cid, "next_of_kin")["rev_id"], "u_referrer", "Sam Sample, partner, phone 0400 000 132", "", version(conn, cid), True)
     auto = set(out["blast"]["auto_released"])
     assert pkg_id(conn, cid, "receiving") not in auto and pkg_id(conn, cid, "coordinator") in auto
     recv = released(conn, cid, "receiving")
@@ -164,7 +164,7 @@ def test_auto_release_waits_when_clinical_dispute_pending(env):
     conn, cid = env
     _ready(conn, cid)
     ops.dispute(conn, block(conn, cid, "observation", "hr")["rev_id"], "u_receiving", "monitor reading differs")
-    out = ops.correct(conn, block(conn, cid, "next_of_kin")["rev_id"], "u_referrer", "Sam Sample, partner, phone 0491 570 156", "", version(conn, cid), True)
+    out = ops.correct(conn, block(conn, cid, "next_of_kin")["rev_id"], "u_referrer", "Sam Sample, partner, phone 0400 000 132", "", version(conn, cid), True)
     assert pkg_id(conn, cid, "receiving") not in out["blast"]["auto_released"]
     assert released(conn, cid, "receiving")["version_no"] == 1
 
@@ -175,7 +175,7 @@ def test_auto_release_never_fires_with_conflicting_clinical_input(env):
     ops.add_manual(conn, cid, "observation", "hr", "110", "bpm", "u_referrer", version(conn, cid))  # conflicts with HR 104
     ex = json.loads(draft(conn, cid, "receiving")["exceptions_json"])
     assert any(e["kind"] == "conflicting_values" for e in ex)
-    out = ops.correct(conn, block(conn, cid, "next_of_kin")["rev_id"], "u_referrer", "Sam Sample, partner, phone 0491 570 156", "", version(conn, cid), True)
+    out = ops.correct(conn, block(conn, cid, "next_of_kin")["rev_id"], "u_referrer", "Sam Sample, partner, phone 0400 000 132", "", version(conn, cid), True)
     assert pkg_id(conn, cid, "receiving") not in out["blast"]["auto_released"]
     assert draft(conn, cid, "receiving") is not None
 
@@ -186,14 +186,14 @@ def test_user_without_permission_cannot_correct_allowlisted_field(env):
     nok = block(conn, cid, "next_of_kin")
     for u in ("u_coord", "u_retrieval", "u_receiving", "u_outsider"):
         with pytest.raises(NotAuthorised):
-            ops.correct(conn, nok["rev_id"], u, "Sam Sample, partner, phone 0491 570 157", "", version(conn, cid), True)
+            ops.correct(conn, nok["rev_id"], u, "Sam Sample, partner, phone 0400 000 999", "", version(conn, cid), True)
     pol = copy.deepcopy(load_policy(conn, "transfer_policy")["doc"])
     pol["actions"]["coordinator"] = pol["actions"]["coordinator"] + ["correct"]
     ops.put_policy(conn, "transfer_policy", pol)
     release_all(conn, cid)
     with pytest.raises(NotAuthorised):  # correct without review permission cannot submit as reviewed
-        ops.correct(conn, nok["rev_id"], "u_coord", "Sam Sample, partner, phone 0491 570 157", "", version(conn, cid), True)
-    out = ops.correct(conn, nok["rev_id"], "u_coord", "Sam Sample, partner, phone 0491 570 157", "", version(conn, cid), False)
+        ops.correct(conn, nok["rev_id"], "u_coord", "Sam Sample, partner, phone 0400 000 999", "", version(conn, cid), True)
+    out = ops.correct(conn, nok["rev_id"], "u_coord", "Sam Sample, partner, phone 0400 000 999", "", version(conn, cid), False)
     assert out["blast"]["auto_released"] == []  # old value disputed, new value only a candidate
 
 

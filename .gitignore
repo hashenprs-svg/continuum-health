@@ -28,3 +28,13 @@ node_modules/
 website/node_modules/
 website/.next/
 website/dist/
+
+# Runtime-only sharing settings and generated public mirror
+.continuum-runtime/
+CONTINUUM-public/
+website/PUBLIC_MANIFEST.json
+screenshots/
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
