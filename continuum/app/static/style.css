@@ -529,3 +529,41 @@ html.present { --rail-width: 268px; --side-width: 360px; }
 
 /* The release bar only floats while there is something to release, so it never covers package content. */
 .release-bar.idle { position: static; }
+
+/* Receiving glance: the few facts a recipient needs first. Everything else sits under Full details. */
+.ch-min { padding-bottom: 0; }
+.ch-min-name { font-size: var(--text-sm); color: var(--color-faint); }
+.glance { display: flex; flex-direction: column; max-width: 560px; }
+.gl-eyebrow { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-xs); letter-spacing: 0.02em; color: var(--color-faint); }
+.gl-overdue { color: var(--color-bad); background: var(--color-bad-wash); border-radius: var(--radius-pill); padding: 2px var(--space-2); }
+.gl-who { font-family: var(--font-serif); font-weight: 400; font-size: var(--text-xl); line-height: var(--leading-tight); letter-spacing: -0.01em; color: var(--color-ivory); margin-top: var(--space-2); }
+.gl-why { font-size: var(--text-read); line-height: var(--leading-ui); color: var(--color-mist); margin-top: var(--space-1); }
+.gl-cards { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-5); }
+.gl-card { display: flex; align-items: flex-start; gap: var(--space-3); border-radius: var(--radius-panel); padding: var(--space-3) var(--space-4); }
+.gl-ic { flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.gl-ic .ic { width: 15px; height: 15px; }
+.gl-label { font-size: var(--text-xs); letter-spacing: 0.02em; }
+.gl-value { font-size: var(--text-read); line-height: var(--leading-ui); color: var(--color-ivory); margin-top: 2px; }
+.gl-value del { color: var(--color-faint); font-size: var(--text-sm); margin-left: var(--space-1); }
+.gl-note { font-size: var(--text-sm); color: var(--color-mist); margin-top: 2px; }
+.gl-bad { background: var(--color-bad-wash); } .gl-bad .gl-ic { background: var(--color-bad-wash); color: var(--color-bad); } .gl-bad .gl-label { color: var(--color-bad); }
+.gl-warn { background: var(--color-warn-wash); } .gl-warn .gl-ic { background: var(--color-warn-wash); color: var(--color-warn); } .gl-warn .gl-label { color: var(--color-warn); }
+.gl-foot { display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-5); }
+.gl-btn { min-height: 48px; width: 100%; font-size: var(--text-read); border-radius: var(--radius-panel); }
+.gl-done { display: flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 48px; border-radius: var(--radius-panel); background: var(--color-ok-wash); color: var(--color-ok); font-size: var(--text-read); transition: background-color var(--dur-base) var(--ease-out); }
+.gl-more { align-self: center; color: var(--color-mist); }
+.wl-full { display: flex; flex-direction: column; gap: var(--space-4); margin-top: var(--space-6); padding-top: var(--space-5); border-top: 1px solid var(--color-line); }
+.wl-pkg { display: flex; flex-direction: column; gap: var(--space-3); }
+.ch-min .subject-note { font-size: inherit; }
+@media (max-width: 899px) {
+  /* Phone: keep who is signed in, drop the rest of the top bar detail (the case name is on the page). */
+  .topmeta .enc:first-child, .topmeta .enc:last-child { display: none; }
+  /* Phone: demo controls become one scrollable row instead of a quarter of the screen. */
+  .demo { display: flex; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; align-items: center; gap: var(--space-2); padding: var(--space-2); scrollbar-width: none; }
+  .demo .rail-h { flex: none; font-size: var(--text-xs); grid-column: auto; }
+  .demo .demo-btn { flex: none; white-space: nowrap; min-height: 36px; font-size: var(--text-xs); padding: 0 var(--space-3); }
+  .glance { max-width: none; }
+}
+/* The glance action stays calm so the allergy and change cards lead. */
+.btn.primary.gl-btn { background: var(--color-navy-3); border-color: var(--color-line-strong); color: var(--color-ivory); font-weight: 500; }
+.btn.primary.gl-btn:hover:not(:disabled) { background: var(--color-navy-2); border-color: var(--color-gold-soft); }

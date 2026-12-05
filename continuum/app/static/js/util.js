@@ -2,7 +2,7 @@
 
 export const S = {
   me: null, caseId: null, tab: "work", data: {}, rendered: {}, selCand: null, receipt: null, receiptRev: null,
-  guest: null, backoffUntil: 0, changeId: null, audit: null, verify: null, roles: [], acts: new Set(), showHistory: false, drawer: false,
+  guest: null, backoffUntil: 0, changeId: null, audit: null, verify: null, roles: [], acts: new Set(), showHistory: false, wlMore: false, drawer: false,
   intel: { status: null, unavailable: false, suggestions: [], busy: false, answer: null, error: null, question: "", controller: null },
 };
 

@@ -406,6 +406,7 @@ export async function handle(a, ds) {
   if (a === "load-audit") return loadAudit();
   if (a === "verify") { try { S.verify = await api(`/api/cases/${c}/audit/verify`); render(true); } catch (e) { toast(e.message, true); } return; }
   if (a === "toggle-history") { S.showHistory = !S.showHistory; return render(true); }
+  if (a === "toggle-more") { S.wlMore = !S.wlMore; return render(true); }
   if (a === "task") return act(() => api(`/api/tasks/${ds.id}/${ds.op}`, { method: "POST" }), "Task updated");
   if (a === "new-task") {
     const v = await dialog("Assign a task", "The task stays with you until someone accepts it.", [{ name: "title", label: "Task" }, { name: "role", label: "For role (referrer, coordinator, retrieval or receiving)", value: "coordinator" }], "Assign task");

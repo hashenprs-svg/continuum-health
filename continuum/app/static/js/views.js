@@ -68,17 +68,24 @@ function stepsHtml() {
     ${step(dl.acknowledged_at ? "done" : p.stale ? "attn" : dl.overdue ? "attn" : "active", "Acknowledged", dl.acknowledged_at ? `Version ${p.version_no} acknowledged at ${hhmm(dl.acknowledged_at)}` : p.stale ? "A corrected version is being prepared" : dl.overdue ? "Acknowledgement overdue" : "Not acknowledged")}
     ${clin}</ol>`;
 }
-export function caseheadHtml() {
-  const d = S.data, a = d.case.attestations, can = S.acts.has("attest");
+function attsHtml() {
+  const a = S.data.case.attestations, can = S.acts.has("attest");
   const att = (k, label) => `<div class="att${a[k].recorded ? " rec" : ""}"><dt>${label}</dt><dd>${a[k].recorded ? pill(a[k].label, "ok") : esc(a[k].label)}
     ${can && !a[k].recorded ? `<button class="btn link" data-a="attest" data-kind="${k}">Record explicit attestation</button>` : ""}</dd></div>`;
+  return `<dl class="atts">${att("clinical_acceptance", "Clinical acceptance")}${att("transfer_of_care", "Transfer of care")}</dl>`;
+}
+// Recipients on their worklist see the glance card first; case detail lives under Full details.
+const recipientGlance = () => !isRef() && S.tab === "work" && myCasePackages().length > 0;
+export function caseheadHtml() {
+  const d = S.data;
   const [name, rest] = String(d.case.subject_label).split(/\s(?=\()/);
+  if (recipientGlance()) return `<div class="ch-top ch-min"><p class="ch-min-name">${esc(name)}${rest ? ` <span class="subject-note">${esc(rest)}</span>` : ""}</p></div>`;
   const showSteps = S.tab === "work" || S.tab === "packages";
   return `<div class="ch-top">
       <h1 class="subject">${esc(name)}${rest ? ` <span class="subject-note">${esc(rest)}</span>` : ""}</h1>
       <p class="ch-sub">Transfer case <span class="mono">${esc(d.case.id)}</span>. Policy ${esc(d.case.policy.name.replace(/_/g, " "))}, version ${d.case.policy.version}.</p></div>
     ${showSteps ? stepsHtml() : ""}
-    <dl class="atts">${att("clinical_acceptance", "Clinical acceptance")}${att("transfer_of_care", "Transfer of care")}</dl>`;
+    ${attsHtml()}`;
 }
 
 // ---------- attention list ----------
@@ -283,21 +290,68 @@ export function tasksHtml() {
 }
 
 // ---------- recipients ----------
+const valOf = (c, prop) => {
+  const f = (c?.fields || []).find((x) => x.property === prop);
+  return f && f.entries.length ? f.entries.map((e) => `${e.value_text} ${e.unit_text}`.trim()).join("; ") : "";
+};
+const inTemplate = (c, prop) => (c?.fields || []).some((x) => x.property === prop);
+function changeLines(diff) {
+  const fmt = (e) => `${e.value_text} ${e.unit_text}`.trim();
+  return (diff || []).map((x) => {
+    const b = x.before ? x.before.entries.map(fmt) : [], a = x.after ? x.after.entries.map(fmt) : [];
+    const added = a.filter((v) => !b.includes(v)), gone = b.filter((v) => !a.includes(v));
+    return { prop: PROP_LABEL(x.property), now: added.join("; ") || (x.after && x.after.missing ? "now missing" : "status changed"), was: gone.join("; ") };
+  });
+}
+function glanceCard(kind, label, value, extra = "") {
+  return `<div class="gl-card gl-${kind}"><span class="gl-ic">${kind === "ok" ? ICON.check : ICON.alert}</span><div><p class="gl-label">${esc(label)}</p><p class="gl-value">${value}</p>${extra}</div></div>`;
+}
+function glanceHtml(p) {
+  const c = p.content, dl = p.delivery;
+  const who = [cap(valOf(c, "sex")), valOf(c, "age")].filter(Boolean).join(", ") || "Incoming patient";
+  const why = valOf(c, "clinician_impression") || valOf(c, "reason_for_transfer");
+  const cards = [];
+  if (p.stale) cards.push(glanceCard("warn", "Under reassessment", esc(p.stale_reason), `<p class="gl-note">Direct communication required.</p>`));
+  if (inTemplate(c, "allergy")) {
+    const al = valOf(c, "allergy");
+    cards.push(glanceCard("bad", "Allergy", al ? esc(al) : "Not provided. Confirm directly."));
+  }
+  for (const ch of changeLines(p.diff)) cards.push(glanceCard("warn", `Changed: ${ch.prop}`, `${esc(ch.now)}${ch.was ? ` <del>${esc(ch.was)}</del>` : ""}`));
+  const action = dl.acknowledged_at
+    ? `<p class="gl-done">${ICON.check}<span>${esc(`Acknowledged version ${p.version_no} at ${hhmm(dl.acknowledged_at)}`)}</span></p>`
+    : `<button class="btn primary gl-btn" data-a="ack" data-rev="${p.rev_id}" data-hash="${p.content_hash}" ${p.stale ? "disabled title='A corrected version is being prepared'" : ""}>Acknowledge version ${p.version_no}</button>`;
+  return `<div class="glance">
+    <p class="gl-eyebrow">${esc(ROLE_LABEL[p.recipient_role])} handover${dl.overdue && !dl.acknowledged_at ? `<span class="gl-overdue">Overdue</span>` : ""}</p>
+    <h2 class="gl-who" id="wl-${p.rev_id}">${esc(who)}</h2>
+    ${why ? `<p class="gl-why">${esc(why)}</p>` : ""}
+    ${cards.length ? `<div class="gl-cards">${cards.join("")}</div>` : ""}
+    <div class="gl-foot">${action}
+      <button class="btn ghost gl-more" data-a="toggle-more" aria-expanded="${S.wlMore ? "true" : "false"}">${S.wlMore ? "Hide full details" : "Full details"}</button></div>
+  </div>`;
+}
 export function worklistHtml() {
   const items = myCasePackages();
   if (!items.length) return `<section class="pane empty"><h2 class="sec-h">Worklist</h2><p class="quiet">Nothing is available in your worklist for this case yet. It appears here once the referring clinician releases your package.</p></section>`;
-  return items.map((p) => `<section class="wl${p.stale ? " is-stale" : ""}" aria-labelledby="wl-${p.rev_id}">
-    <header class="wl-head"><div><h2 id="wl-${p.rev_id}" class="sec-h">${esc(ROLE_LABEL[p.recipient_role])} package</h2>
+  return items.map((p) => `<section class="wl${p.stale ? " is-stale" : ""}" aria-labelledby="wl-${p.rev_id}">${glanceHtml(p)}${S.wlMore ? fullDetailsHtml(p) : ""}</section>`).join("");
+}
+function fullDetailsHtml(p) {
+  const d = S.data;
+  return `<div class="wl-full">
+    <p class="meta">Transfer case <span class="mono">${esc(d.case.id)}</span>. Policy ${esc(d.case.policy.name.replace(/_/g, " "))}, version ${d.case.policy.version}.</p>
+    ${stepsHtml()}
+    ${attsHtml()}
+    <section class="wl-pkg">
+    <header class="wl-head"><div><h2 class="sec-h">${esc(ROLE_LABEL[p.recipient_role])} package</h2>
       <p class="meta">Version ${p.version_no}${p.diff && p.diff.length ? `, replaces version ${p.version_no - 1}` : ""}. Content hash <span class="mono" title="${esc(p.content_hash)}">${esc(hash(p.content_hash, 10))}</span></p></div>${deliveryPill(p.delivery)}</header>
     ${p.stale ? `<div class="note n-warn"><p class="note-h">Under reassessment: ${esc(p.stale_reason)}</p><p>Last known values are shown below. Direct communication required. Use the existing escalation process.</p></div>` : ""}
     ${diffHtml(p.diff, `Changes since version ${p.version_no - 1}`)}${excHtml(p.exceptions)}
     <div class="wl-actions"><p class="hint">Acknowledging records that you have seen this exact version. It is not clinical acceptance or transfer of care.</p>
       <div class="btn-row"><button class="btn ghost" data-a="receipt" data-rev="${p.rev_id}">Receipt</button>
       ${!p.delivery.opened_at ? `<button class="btn" data-a="open" data-rev="${p.rev_id}">Mark opened</button>` : ""}
-      ${!p.delivery.acknowledged_at ? `<button class="btn primary" data-a="ack" data-rev="${p.rev_id}" data-hash="${p.content_hash}" ${p.stale ? "disabled title='A corrected version is being prepared'" : ""}>Acknowledge version ${p.version_no}</button>` : pill(`Acknowledged version ${p.version_no} at ${hhmm(p.delivery.acknowledged_at)}`, "ok")}</div></div>
+      </div></div>
     <h3 class="sec-h sm wl-fields-h">Package contents</h3>
     ${fieldsHtml(p.content)}
-  </section>`).join("");
+  </section></div>`;
 }
 
 // ---------- receipt and audit ----------
