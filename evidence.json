@@ -1,9 +1,9 @@
 {
- "generated_at": "2026-12-04T16:54:32Z",
+ "generated_at": "2026-12-05T00:01:15Z",
  "release": "3",
- "tested_source_commit": "26b4f38f9d8ff77f255e920785c1634fb101239f",
- "tree_dirty": true,
- "commit": "26b4f38f9d8ff77f255e920785c1634fb101239f",
+ "tested_source_commit": "beb573409ffad2c91ce1fb2c07c8ff9c968432c6",
+ "tree_dirty": false,
+ "commit": "beb573409ffad2c91ce1fb2c07c8ff9c968432c6",
  "commit_note": "tested_source_commit is HEAD when this file was generated; every figure below was measured on that source. This file is committed afterwards, so a later commit containing only regenerated evidence (evidence.json and EVALUATION.md) is expected. tree_dirty true would mean uncommitted source changes were present at generation. This corrects the earlier provenance note, which named the commit field without stating the tree state.",
  "data": "Synthetic data only. No figure here comes from a hospital.",
  "measured": {
@@ -11,7 +11,7 @@
    "passed": 144,
    "failed": 0,
    "errors": 0,
-   "summary": "144 passed, 1 skipped in 68.10s (0:01:08)",
+   "summary": "144 passed, 1 skipped in 90.46s (0:01:30)",
    "source": "python -m continuum.eval (this invocation): python -m pytest -q tests"
   },
   "oracle": {
@@ -21,16 +21,16 @@
    "post_check_failures": 0,
    "skipped": 726,
    "by_kind": {
-    "add_candidate": 418,
+    "add_candidate": 417,
     "policy": 215,
-    "clock": 198,
-    "template": 230,
-    "manual": 173,
-    "release": 402,
-    "expire": 176,
+    "clock": 197,
+    "template": 229,
+    "manual": 175,
+    "release": 401,
+    "expire": 178,
     "supersede": 59,
-    "review": 79,
-    "dispute": 70,
+    "review": 78,
+    "dispute": 71,
     "reject": 54
    },
    "source": "python -m continuum.eval (this invocation): continuum.testing.oracle.run(sequences=200, steps=14)"
@@ -75,7 +75,7 @@
   },
   "staged_demo": {
    "staged": {
-    "case_id": "case_f9432f54cad1",
+    "case_id": "case_ca0d08188e2b",
     "extractor": "Recorded extraction",
     "candidates": 24,
     "bulk_accepted": 3,
@@ -139,18 +139,18 @@
    "operations": {
     "compile": {
      "runs": 200,
-     "median_ms": 0.47,
-     "worst_ms": 1.9
+     "median_ms": 0.54,
+     "worst_ms": 1.0
     },
     "affected": {
      "runs": 200,
-     "median_ms": 1.25,
-     "worst_ms": 3.98
+     "median_ms": 1.44,
+     "worst_ms": 1.8
     },
     "correction_end_to_end": {
      "runs": 200,
-     "median_ms": 3.8,
-     "worst_ms": 15.21
+     "median_ms": 5.0,
+     "worst_ms": 9.05
     }
    },
    "source": "python -m continuum.eval (this invocation): continuum.eval.latency(n=200)"
@@ -238,14 +238,14 @@
  "live_ai_evaluation": {
   "status": "not run",
   "detail": "No live evaluation result is present. Live integration is not claimed; see mock_tested.",
-  "how_to_run": "LIVE_AI_SETUP.md"
+  "how_to_run": "docs/LIVE_AI_SETUP.md"
  },
  "mock_tested": {
   "statement": "Exercised with mocked HTTP transports only. These tests show the code paths behave as specified; they are not evidence of live model quality.",
   "tests": {
    "passed": 43,
    "failed": 0,
-   "summary": "43 passed in 10.70s"
+   "summary": "43 passed in 17.15s"
   },
   "covered": [
    "Model discovery and selection, configured model missing from the list",
