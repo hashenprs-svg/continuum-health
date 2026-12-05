@@ -17,3 +17,7 @@ def test_oracle_property_incremental_equals_full_recompile():
     assert stats["post_check_failures"] == 0, details[:5]
     for kind in ("add_candidate", "review", "reject", "dispute", "supersede", "expire", "clock", "template", "policy"):
         assert stats["by_kind"].get(kind, 0) > 0, kind
+    # Reproducibility: identifiers are random on every run, so a second run with the same seed must give exactly
+    # the same counts. A difference means a random choice in the harness depends on identifier order again.
+    again, _ = oracle.run(sequences=200, steps=14)
+    assert again == stats, "oracle counts differ between two runs with the same seed"
