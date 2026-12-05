@@ -158,7 +158,7 @@ All screens show real application state produced by the staged synthetic demo. M
 Requirements: Python 3.11 or later and Git. The macOS system `python3` (3.9) is too old; install a current one with `brew install python@3.12`.
 
 ```bash
-git clone https://github.com/<owner>/continuum-health.git
+git clone https://github.com/hashenprs-svg/continuum-health.git
 cd continuum-health
 ./run.sh
 ```
