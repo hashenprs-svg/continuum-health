@@ -79,7 +79,7 @@ const recipientGlance = () => !isRef() && S.tab === "work" && myCasePackages().l
 export function caseheadHtml() {
   const d = S.data;
   const [name, rest] = String(d.case.subject_label).split(/\s(?=\()/);
-  if (recipientGlance()) return `<div class="ch-top ch-min"><p class="ch-min-name">${esc(name)}${rest ? ` <span class="subject-note">${esc(rest)}</span>` : ""}</p></div>`;
+  if (recipientGlance()) return "";
   const showSteps = S.tab === "work" || S.tab === "packages";
   return `<div class="ch-top">
       <h1 class="subject">${esc(name)}${rest ? ` <span class="subject-note">${esc(rest)}</span>` : ""}</h1>
@@ -326,7 +326,7 @@ function glanceHtml(p) {
         <span class="gl-swipe-knob" aria-hidden="true"><svg viewBox="0 0 16 16" class="ic"><path d="M4 9.5l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         <span class="gl-swipe-text">Swipe up to acknowledge version ${p.version_no}</span></div>`}`;
   return `<div class="glance">
-    <p class="gl-eyebrow">${esc(ROLE_LABEL[p.recipient_role])} handover${dl.overdue && !dl.acknowledged_at ? `<span class="gl-overdue">Overdue</span>` : ""}</p>
+    <p class="gl-eyebrow"><span>${esc(String(S.data.case.subject_label))}</span><span class="gl-dot" aria-hidden="true"></span><span>${esc(ROLE_LABEL[p.recipient_role])} handover</span>${dl.overdue && !dl.acknowledged_at ? `<span class="gl-overdue">Overdue</span>` : ""}</p>
     <h2 class="gl-who" id="wl-${p.rev_id}">${esc(who)}</h2>
     ${why ? `<p class="gl-why">${esc(why)}</p>` : ""}
     ${cards.length ? `<div class="gl-cards">${cards.join("")}</div>` : ""}
