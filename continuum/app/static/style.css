@@ -556,8 +556,8 @@ html.present { --rail-width: 268px; --side-width: 360px; }
 .wl-pkg { display: flex; flex-direction: column; gap: var(--space-3); }
 .ch-min .subject-note { font-size: inherit; }
 @media (max-width: 899px) {
-  /* Phone: keep who is signed in, drop the rest of the top bar detail (the case name is on the page). */
-  .topmeta .enc:first-child, .topmeta .enc:last-child { display: none; }
+  /* Phone: drop the encounter from the top bar (the case name is on the page). The refresh notice stays. */
+  .topmeta .enc:first-child { display: none; }
   /* Phone: demo controls become one scrollable row instead of a quarter of the screen. */
   .demo { display: flex; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; align-items: center; gap: var(--space-2); padding: var(--space-2); scrollbar-width: none; }
   .demo .rail-h { flex: none; font-size: var(--text-xs); grid-column: auto; }
@@ -577,3 +577,9 @@ html.present { --rail-width: 268px; --side-width: 360px; }
   .gl-swipe-knob { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--color-navy-3); color: var(--color-gold-soft); }
   .gl-swipe-text { font-size: var(--text-md); color: var(--color-mist); }
 }
+/* Retrieval and receiving teams: the top bar drops the encounter (it is on the page). The refresh notice stays. */
+html[data-recipient] .topmeta .enc:first-child, html[data-recipient] .topmeta .enc:first-child + .meta-sep { display: none; }
+/* Presentation view: demo controls stay usable for the live demo but shrink to one quiet row. */
+html.present .demo { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-2); border-color: rgba(217, 184, 117, 0.25); }
+html.present .demo .rail-h { flex: 1 1 100%; font-size: var(--text-xs); }
+html.present .demo .demo-btn { flex: 0 1 auto; max-width: 100%; min-height: 30px; font-size: var(--text-xs); padding: 4px var(--space-2); white-space: normal; text-align: left; }

@@ -278,6 +278,8 @@ export function overdueHtml() {
 export function tasksHtml() {
   const me = S.me.id;
   const t = S.data.tasks.filter((x) => !x.completed_at && (isRef() || x.owner_user_id === me || x.assigned_by === me || (!x.owner_user_id && S.roles.includes(x.owner_role))));
+  // Retrieval and receiving teams only see the Tasks block when there is something in it.
+  if (!t.length && !isRef() && !S.roles.includes("coordinator")) return "";
   return `<section class="pane" aria-labelledby="task-h"><div class="pane-head"><h2 id="task-h" class="sec-h sm">Tasks</h2><button class="btn ghost sm" data-a="new-task">Assign a task</button></div>
     <p class="hint">A task nobody has accepted stays with the person or rule that assigned it. CONTINUUM never assigns clinical responsibility.</p>
     ${t.length ? `<ul class="tasks">${t.map((x) => {

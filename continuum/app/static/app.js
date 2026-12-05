@@ -262,6 +262,9 @@ export function render(force) {
   if (!d.case) return;
   const tabs = tabsFor();
   if (!tabs.some(([k]) => k === S.tab)) S.tab = "work";
+  // Display only: lets the stylesheet give the retrieval and receiving teams a quieter layout.
+  const recipient = !isRef() && !S.roles.includes("coordinator");
+  document.documentElement.toggleAttribute("data-recipient", recipient);
   section("topmeta", V.topmetaHtml(), force);
   const u = d.me.usage;
   $("#usage").textContent = isRef() ? (u.calls ? `Live AI usage: ${u.calls} calls, ${u.input_tokens + u.output_tokens} tokens, USD ${u.cost_usd.toFixed(4)}` : "Live AI usage: no live calls made") : "";
