@@ -319,7 +319,10 @@ function glanceHtml(p) {
   for (const ch of changeLines(p.diff)) cards.push(glanceCard("warn", `Changed: ${ch.prop}`, `${esc(ch.now)}${ch.was ? ` <del>${esc(ch.was)}</del>` : ""}`));
   const action = dl.acknowledged_at
     ? `<p class="gl-done">${ICON.check}<span>${esc(`Acknowledged version ${p.version_no} at ${hhmm(dl.acknowledged_at)}`)}</span></p>`
-    : `<button class="btn primary gl-btn" data-a="ack" data-rev="${p.rev_id}" data-hash="${p.content_hash}" ${p.stale ? "disabled title='A corrected version is being prepared'" : ""}>Acknowledge version ${p.version_no}</button>`;
+    : `<button class="btn primary gl-btn" data-a="ack" data-rev="${p.rev_id}" data-hash="${p.content_hash}" ${p.stale ? "disabled title='A corrected version is being prepared'" : ""}>Acknowledge version ${p.version_no}</button>
+      ${p.stale ? "" : `<div class="gl-swipe" role="button" tabindex="0" data-rev="${p.rev_id}" data-hash="${p.content_hash}" aria-label="Acknowledge version ${p.version_no}. Swipe up, or press Enter.">
+        <span class="gl-swipe-knob" aria-hidden="true"><svg viewBox="0 0 16 16" class="ic"><path d="M4 9.5l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="gl-swipe-text">Swipe up to acknowledge version ${p.version_no}</span></div>`}`;
   return `<div class="glance">
     <p class="gl-eyebrow">${esc(ROLE_LABEL[p.recipient_role])} handover${dl.overdue && !dl.acknowledged_at ? `<span class="gl-overdue">Overdue</span>` : ""}</p>
     <h2 class="gl-who" id="wl-${p.rev_id}">${esc(who)}</h2>

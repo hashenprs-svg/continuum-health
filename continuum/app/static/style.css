@@ -567,3 +567,13 @@ html.present { --rail-width: 268px; --side-width: 360px; }
 /* The glance action stays calm so the allergy and change cards lead. */
 .btn.primary.gl-btn { background: var(--color-navy-3); border-color: var(--color-line-strong); color: var(--color-ivory); font-weight: 500; }
 .btn.primary.gl-btn:hover:not(:disabled) { background: var(--color-navy-2); border-color: var(--color-gold-soft); }
+/* Swipe to acknowledge: phones only. Desktop keeps the button. */
+.gl-swipe { display: none; }
+@media (max-width: 899px) and (pointer: coarse), (max-width: 520px) {
+  .gl-btn { display: none; }
+  .gl-swipe { --dy: 0px; --p: 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-4) var(--space-3) var(--space-3); border-radius: var(--radius-panel); background: var(--color-navy); border: 1px solid var(--color-line-strong); color: var(--color-ivory); touch-action: none; user-select: none; cursor: grab; transform: translateY(var(--dy)); transition: transform var(--dur-base) var(--ease-out), border-color var(--dur-base); }
+  .gl-swipe.dragging { transition: none; border-color: color-mix(in srgb, var(--color-gold-soft) calc(var(--p) * 100%), var(--color-line-strong)); }
+  .gl-swipe:focus-visible { box-shadow: var(--focus-ring); outline: none; }
+  .gl-swipe-knob { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--color-navy-3); color: var(--color-gold-soft); }
+  .gl-swipe-text { font-size: var(--text-md); color: var(--color-mist); }
+}

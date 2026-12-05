@@ -343,6 +343,22 @@ function bind(root) {
   const chg = $("#chg", root); if (chg) chg.onchange = () => { S.changeId = chg.value; refresh(true); };
   $$("[data-a]", root).forEach((b) => b.onclick = (e) => { e.stopPropagation(); handle(b.dataset.a, b.dataset, b); });
   if (root.id === "intel") intelBind(root);
+  $$(".gl-swipe", root).forEach(bindSwipe);
+}
+// Phone acknowledge: drag up past a threshold, or press Enter or Space. Same operation as the button.
+function bindSwipe(el) {
+  const need = 72; let y0 = null, dy = 0;
+  const go = () => { if (navigator.vibrate) { try { navigator.vibrate(20); } catch (_) {} } handle("ack", el.dataset, el); };
+  const reset = () => { el.classList.remove("dragging"); el.style.setProperty("--dy", "0px"); el.style.setProperty("--p", "0"); y0 = null; dy = 0; };
+  el.onpointerdown = (e) => { y0 = e.clientY; el.classList.add("dragging"); el.setPointerCapture(e.pointerId); };
+  el.onpointermove = (e) => {
+    if (y0 === null) return;
+    dy = Math.max(0, Math.min(y0 - e.clientY, need + 16));
+    el.style.setProperty("--dy", `${-dy}px`); el.style.setProperty("--p", String(Math.min(dy / need, 1)));
+  };
+  el.onpointerup = () => { const ok = dy >= need; reset(); if (ok) go(); };
+  el.onpointercancel = reset;
+  el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
 }
 async function loadAudit() {
   try { S.audit = await api(`/api/cases/${S.caseId}/audit`); render(true); } catch (e) { toast(e.message, true); }
