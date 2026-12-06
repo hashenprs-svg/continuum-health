@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+
 """Small helpers: canonical JSON, hashing, identifiers, time strings."""
 import hashlib
 import json

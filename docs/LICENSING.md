@@ -1,18 +1,5 @@
 # Licensing
 
-No licence has been applied yet. Until the team adds one, default copyright applies to this repository.
+The [eleven listed CONTINUUM Core source files](../LICENCE_SCOPE.md) are licensed under [Apache-2.0](../continuum/core/LICENSE). That is not a licence covering the whole repository. See the [core notice](../continuum/core/NOTICE) and [third-party notices](../THIRD_PARTY_NOTICES.md).
 
-## Recommendation: Apache License 2.0
-
-* Permissive, so hospitals, researchers and other teams can adopt and extend the engine.
-* Includes an explicit patent licence and patent termination clause, which matters in health technology.
-* Requires preservation of notices and statements of changes, so Team AJAX attribution survives in derivatives.
-* Widely accepted by public sector and enterprise legal reviews.
-
-Alternative: the MIT License, if the team prefers the shortest possible terms and does not need the patent clause.
-
-## Before applying
-
-1. Check the Hacks of Kindness 2026 terms on intellectual property and open sourcing of submissions.
-2. Confirm every contributor agrees, since each holds copyright in their contributions.
-3. Then add a `LICENSE` file with the full licence text, and update the README Licence section.
+CONTINUUM remains a synthetic-data, non-clinical prototype. That limitation describes the current software, not an additional term of Apache-2.0.

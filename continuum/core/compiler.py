@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+
 """The compiler and selective invalidation (directive section 6).
 
 compile_package is a pure function of database state and the simulated time.

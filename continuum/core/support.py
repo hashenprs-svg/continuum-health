@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+
 """Support check for extracted candidates (invariant I2).
 
 A candidate passes only if:

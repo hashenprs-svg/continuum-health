@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+
 """Typed errors for CONTINUUM Core. The application maps each to an HTTP status."""
 
 

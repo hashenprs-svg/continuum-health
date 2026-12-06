@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+
 """Simulated clock stored in the database (decision D11)."""
 from .util import add_minutes
 
