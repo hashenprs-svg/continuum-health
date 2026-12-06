@@ -262,6 +262,9 @@ export function render(force) {
   if (!d.case) return;
   const tabs = tabsFor();
   if (!tabs.some(([k]) => k === S.tab)) S.tab = "work";
+  // Display only: lets the stylesheet give the retrieval and receiving teams a quieter layout.
+  const recipient = !isRef() && !S.roles.includes("coordinator");
+  document.documentElement.toggleAttribute("data-recipient", recipient);
   section("topmeta", V.topmetaHtml(), force);
   const u = d.me.usage;
   $("#usage").textContent = isRef() ? (u.calls ? `Live AI usage: ${u.calls} calls, ${u.input_tokens + u.output_tokens} tokens, USD ${u.cost_usd.toFixed(4)}` : "Live AI usage: no live calls made") : "";
@@ -343,6 +346,22 @@ function bind(root) {
   const chg = $("#chg", root); if (chg) chg.onchange = () => { S.changeId = chg.value; refresh(true); };
   $$("[data-a]", root).forEach((b) => b.onclick = (e) => { e.stopPropagation(); handle(b.dataset.a, b.dataset, b); });
   if (root.id === "intel") intelBind(root);
+  $$(".gl-swipe", root).forEach(bindSwipe);
+}
+// Phone acknowledge: drag up past a threshold, or press Enter or Space. Same operation as the button.
+function bindSwipe(el) {
+  const need = 72; let y0 = null, dy = 0;
+  const go = () => { if (navigator.vibrate) { try { navigator.vibrate(20); } catch (_) {} } handle("ack", el.dataset, el); };
+  const reset = () => { el.classList.remove("dragging"); el.style.setProperty("--dy", "0px"); el.style.setProperty("--p", "0"); y0 = null; dy = 0; };
+  el.onpointerdown = (e) => { y0 = e.clientY; el.classList.add("dragging"); el.setPointerCapture(e.pointerId); };
+  el.onpointermove = (e) => {
+    if (y0 === null) return;
+    dy = Math.max(0, Math.min(y0 - e.clientY, need + 16));
+    el.style.setProperty("--dy", `${-dy}px`); el.style.setProperty("--p", String(Math.min(dy / need, 1)));
+  };
+  el.onpointerup = () => { const ok = dy >= need; reset(); if (ok) go(); };
+  el.onpointercancel = reset;
+  el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
 }
 async function loadAudit() {
   try { S.audit = await api(`/api/cases/${S.caseId}/audit`); render(true); } catch (e) { toast(e.message, true); }
@@ -406,6 +425,7 @@ export async function handle(a, ds) {
   if (a === "load-audit") return loadAudit();
   if (a === "verify") { try { S.verify = await api(`/api/cases/${c}/audit/verify`); render(true); } catch (e) { toast(e.message, true); } return; }
   if (a === "toggle-history") { S.showHistory = !S.showHistory; return render(true); }
+  if (a === "toggle-more") { S.wlMore = !S.wlMore; return render(true); }
   if (a === "task") return act(() => api(`/api/tasks/${ds.id}/${ds.op}`, { method: "POST" }), "Task updated");
   if (a === "new-task") {
     const v = await dialog("Assign a task", "The task stays with you until someone accepts it.", [{ name: "title", label: "Task" }, { name: "role", label: "For role (referrer, coordinator, retrieval or receiving)", value: "coordinator" }], "Assign task");

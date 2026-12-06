@@ -529,3 +529,110 @@ html.present { --rail-width: 268px; --side-width: 360px; }
 
 /* The release bar only floats while there is something to release, so it never covers package content. */
 .release-bar.idle { position: static; }
+
+/* Receiving glance: the few facts a recipient needs first. Everything else sits under Full details. */
+.ch-min { padding-bottom: 0; }
+.ch-min-name { font-size: var(--text-sm); color: var(--color-faint); }
+.glance { display: flex; flex-direction: column; max-width: 560px; }
+.gl-eyebrow { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-xs); letter-spacing: 0.02em; color: var(--color-faint); }
+.gl-overdue { color: var(--color-bad); background: var(--color-bad-wash); border-radius: var(--radius-pill); padding: 2px var(--space-2); }
+.gl-who { font-family: var(--font-serif); font-weight: 400; font-size: var(--text-xl); line-height: var(--leading-tight); letter-spacing: -0.01em; color: var(--color-ivory); margin-top: var(--space-2); }
+.gl-why { font-size: var(--text-read); line-height: var(--leading-ui); color: var(--color-mist); margin-top: var(--space-1); }
+.gl-cards { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-5); }
+.gl-card { display: flex; align-items: flex-start; gap: var(--space-3); border-radius: var(--radius-panel); padding: var(--space-3) var(--space-4); }
+.gl-ic { flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.gl-ic .ic { width: 15px; height: 15px; }
+.gl-label { font-size: var(--text-xs); letter-spacing: 0.02em; }
+.gl-value { font-size: var(--text-read); line-height: var(--leading-ui); color: var(--color-ivory); margin-top: 2px; }
+.gl-value del { color: var(--color-faint); font-size: var(--text-sm); margin-left: var(--space-1); }
+.gl-note { font-size: var(--text-sm); color: var(--color-mist); margin-top: 2px; }
+.gl-bad { background: var(--color-bad-wash); } .gl-bad .gl-ic { background: var(--color-bad-wash); color: var(--color-bad); } .gl-bad .gl-label { color: var(--color-bad); }
+.gl-warn { background: var(--color-warn-wash); } .gl-warn .gl-ic { background: var(--color-warn-wash); color: var(--color-warn); } .gl-warn .gl-label { color: var(--color-warn); }
+.gl-foot { display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-5); }
+.gl-btn { min-height: 48px; width: 100%; font-size: var(--text-read); border-radius: var(--radius-panel); }
+.gl-done { display: flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 48px; border-radius: var(--radius-panel); background: var(--color-ok-wash); color: var(--color-ok); font-size: var(--text-read); transition: background-color var(--dur-base) var(--ease-out); }
+.gl-more { align-self: center; color: var(--color-mist); }
+.wl-full { display: flex; flex-direction: column; gap: var(--space-4); margin-top: var(--space-6); padding-top: var(--space-5); border-top: 1px solid var(--color-line); }
+.wl-pkg { display: flex; flex-direction: column; gap: var(--space-3); }
+.ch-min .subject-note { font-size: inherit; }
+@media (max-width: 899px) {
+  /* Phone: drop the encounter from the top bar (the case name is on the page). The refresh notice stays. */
+  .topmeta .enc:first-child { display: none; }
+  /* Phone: demo controls become one scrollable row instead of a quarter of the screen. */
+  .demo { display: flex; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; align-items: center; gap: var(--space-2); padding: var(--space-2); scrollbar-width: none; }
+  .demo .rail-h { flex: none; font-size: var(--text-xs); grid-column: auto; }
+  .demo .demo-btn { flex: none; white-space: nowrap; min-height: 36px; font-size: var(--text-xs); padding: 0 var(--space-3); }
+  .glance { max-width: none; }
+}
+/* The glance action stays calm so the allergy and change cards lead. */
+.btn.primary.gl-btn { background: var(--color-navy-3); border-color: var(--color-line-strong); color: var(--color-ivory); font-weight: 500; }
+.btn.primary.gl-btn:hover:not(:disabled) { background: var(--color-navy-2); border-color: var(--color-gold-soft); }
+/* Swipe to acknowledge: phones only. Desktop keeps the button. */
+.gl-swipe { display: none; }
+@media (max-width: 899px) and (pointer: coarse), (max-width: 520px) {
+  .gl-btn { display: none; }
+  .gl-swipe { --dy: 0px; --p: 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-4) var(--space-3) var(--space-3); border-radius: var(--radius-panel); background: var(--color-navy); border: 1px solid var(--color-line-strong); color: var(--color-ivory); touch-action: none; user-select: none; cursor: grab; transform: translateY(var(--dy)); transition: transform var(--dur-base) var(--ease-out), border-color var(--dur-base); }
+  .gl-swipe.dragging { transition: none; border-color: color-mix(in srgb, var(--color-gold-soft) calc(var(--p) * 100%), var(--color-line-strong)); }
+  .gl-swipe:focus-visible { box-shadow: var(--focus-ring); outline: none; }
+  .gl-swipe-knob { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--color-navy-3); color: var(--color-gold-soft); }
+  .gl-swipe-text { font-size: var(--text-md); color: var(--color-mist); }
+}
+/* Retrieval and receiving teams: the top bar drops the encounter (it is on the page). The refresh notice stays. */
+html[data-recipient] .topmeta .enc:first-child, html[data-recipient] .topmeta .enc:first-child + .meta-sep { display: none; }
+/* Presentation view: demo controls stay usable for the live demo but shrink to one quiet row. */
+html.present .demo { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-2); border-color: rgba(217, 184, 117, 0.25); }
+html.present .demo .rail-h { flex: 1 1 100%; font-size: var(--text-xs); }
+html.present .demo .demo-btn { flex: 0 1 auto; max-width: 100%; min-height: 30px; font-size: var(--text-xs); padding: 4px var(--space-2); white-space: normal; text-align: left; }
+
+/* ---------- Recipient focus layout (retrieval and receiving teams) ----------
+   One calm column, sans serif, generous 8 point spacing. The Attention and Intelligence
+   panel opens from the top bar, as it already does on phones. Display only. */
+html[data-recipient] .casehead:empty { display: none; }
+html[data-recipient] .demo .rail-note { display: none; }
+.glance { margin: 0 auto; width: 100%; max-width: 520px; padding-top: var(--space-5); font-family: var(--font-sans); }
+.gl-eyebrow { flex-wrap: wrap; gap: var(--space-2); font-size: var(--text-sm); color: var(--color-mist); letter-spacing: 0; }
+.gl-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--color-faint); }
+.gl-who { font-family: var(--font-sans); font-weight: 600; font-size: var(--text-2xl); line-height: 1.15; letter-spacing: -0.02em; margin-top: var(--space-4); }
+.gl-why { font-size: 17px; line-height: 1.5; margin-top: var(--space-2); }
+.gl-cards { gap: var(--space-3); margin-top: var(--space-6); }
+.gl-card { padding: 18px var(--space-5) 18px var(--space-4); gap: var(--space-4); border-radius: 14px; }
+.gl-ic { width: 36px; height: 36px; }
+.gl-ic .ic { width: 17px; height: 17px; }
+.gl-label { font-size: var(--text-sm); font-weight: 500; letter-spacing: 0; }
+.gl-value { font-size: 17px; line-height: 1.45; margin-top: 4px; }
+.gl-value del { display: block; margin: 2px 0 0; font-size: var(--text-sm); }
+.gl-foot { gap: var(--space-4); margin-top: var(--space-6); }
+.gl-btn, .gl-done { min-height: 56px; border-radius: 14px; font-size: var(--text-read); }
+.gl-more { font-size: var(--text-md); }
+.wl-full { margin: var(--space-7) auto 0; width: 100%; max-width: 720px; }
+html[data-recipient] .workspace { padding-top: var(--space-6); }
+@media (min-width: 900px) {
+  html[data-recipient] .shell { grid-template-columns: var(--rail-width) minmax(0, 1fr) 0; }
+  html[data-recipient] .side { display: none; }
+  html[data-recipient] .drawer-toggle { display: inline-flex; }
+  html[data-recipient] .drawer-open .side { display: block; position: fixed; top: 0; right: 0; bottom: 0; width: min(92vw, 380px); z-index: 48; box-shadow: -24px 0 48px rgba(0, 0, 0, 0.4); animation: drawerIn var(--dur-slow) var(--ease-out); }
+  html[data-recipient] .drawer-open .drawer-bar { display: flex; justify-content: flex-end; padding: var(--space-3) var(--space-3) 0; }
+}
+@keyframes drawerIn { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+/* Wide screens: patient and action on the left, alerts on the right, so the page is not one thin strip. */
+@media (min-width: 1100px) {
+  .glance { max-width: 960px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-7); grid-template-areas: "eye cards" "who cards" "why cards" "foot cards"; grid-template-rows: auto auto auto 1fr; padding-top: var(--space-7); }
+  .gl-eyebrow { grid-area: eye; }
+  .gl-who { grid-area: who; font-size: var(--text-3xl); }
+  .gl-why { grid-area: why; font-size: var(--text-lg); }
+  .gl-cards { grid-area: cards; margin-top: 0; align-self: start; }
+  .gl-foot { grid-area: foot; align-self: start; margin-top: var(--space-6); }
+  .gl-more { align-self: flex-start; padding-left: 0; }
+  .gl-card { padding: var(--space-5); }
+  .gl-value { font-size: var(--text-lg); }
+  .wl-full { max-width: 960px; }
+}
+.gl-facts { display: none; }
+@media (min-width: 1100px) {
+  .glance { grid-template-areas: "eye cards" "who cards" "why cards" "foot cards" "facts facts"; grid-template-rows: auto auto auto 1fr auto; }
+  .gl-facts { grid-area: facts; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: var(--space-7); border-top: 1px solid var(--color-line); }
+  .gl-fact { padding: var(--space-5) var(--space-5) 0 0; }
+  .gl-fact + .gl-fact { padding-left: var(--space-5); border-left: 1px solid var(--color-line); }
+  .gl-fact dt { font-size: var(--text-sm); color: var(--color-faint); }
+  .gl-fact dd { font-size: var(--text-read); line-height: 1.45; color: var(--color-ivory); margin: var(--space-1) 0 0; }
+}
