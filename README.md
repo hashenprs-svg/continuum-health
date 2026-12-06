@@ -250,4 +250,4 @@ Want to contribute? Read [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence
 
-No open source licence has been applied yet; the team is choosing one (see [docs/LICENSING.md](docs/LICENSING.md)). Until a licence file is added, default copyright applies: you may view and fork the code on GitHub, but reuse needs the team's permission.
+[Eleven CONTINUUM Core Python files](LICENCE_SCOPE.md) are available under the [Apache License, Version 2.0](continuum/core/LICENSE). This is not a blanket licence for the repository. See [attribution](continuum/core/NOTICE) and [third-party notices](THIRD_PARTY_NOTICES.md). The prototype remains non-clinical and intended for synthetic data.

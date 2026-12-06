@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+
 """Core operations (directive section 7). Every operation: authorisation check, one
 transaction, audit events, typed errors. The model never decides a state (D6).
 """

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+
 """SQLite schema and connection handling. Standard library sqlite3 only.
 
 Immutability (invariant I4) is enforced with triggers: content columns of

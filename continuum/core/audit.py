@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+
 """Hash chained, append only audit log (invariant I17: identifiers and actions only)."""
 from .util import canonical, sha256_hex
 

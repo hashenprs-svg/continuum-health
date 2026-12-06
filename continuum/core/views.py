@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+
 """Read models. Authorisation and redaction are evaluated at read time against the
 current policy and current participation (invariant I20), including for historical,
 stale and superseded material.
